@@ -1,3 +1,4 @@
+using System.Text;
 using OllamaSharp;
 using Domain;
 using OllamaSharp.Models.Chat;
@@ -8,44 +9,98 @@ namespace Server.Application;
 public class SemanticMemoryAgent
 {
     private readonly IOllamaApiClient _ollama;
+    private readonly ISkillRegistry _skillRegistry;
 
-    public SemanticMemoryAgent(IOllamaApiClient ollama, IStorageRouter router)
+    public SemanticMemoryAgent(
+        IOllamaApiClient ollama,
+        IVaultFileSystem vault,
+        ISkillRegistry skillRegistry)
     {
         _ollama = ollama;
-        SystemTools.Router = router;
+        _skillRegistry = skillRegistry;
+
+        UnixVaultTools.Vault = vault;
+        UnixVaultTools.SkillRegistry = skillRegistry;
     }
 
     public async Task ProcessDumpAsync(BrainDumpRequest request, CancellationToken ct = default)
     {
-        const string systemPrompt = @"
-Jesteś systemem operacyjnym mózgu użytkownika. Otrzymujesz rozmyty, zaszumiony strumień świadomości (Brain Dump).
-Twoim zadaniem jest wyodrębnienie niezależnych intencji i wywołanie odpowiednich narzędzi (Tools), aby zapisać je na dysku.
-Ignoruj emocjonalne wypełniacze. Jeśli wpis dotyczy kilku różnych spraw (np. zakupy i naprawa auta), WYWOŁAJ KILKA NARZĘDZI w jednej sesji.";
+        Console.WriteLine($"\n[AGENT] Otrzymano zrzut ({request.Timestamp:HH:mm:ss}).");
 
-        var chat = new Chat(_ollama, systemPrompt);
+        // Etap 1: Wybór skilla na podstawie samych opisów
+        var selectedSkill = await RouteToSkillAsync(request.RawInput, ct);
+        Console.WriteLine($"[RUTER] Wybrano skill: {selectedSkill.Name}");
 
-        Console.WriteLine($"\n[AGENT] Rozpoczynam analizę strumienia z {request.Timestamp:HH:mm:ss}...");
+        // Etap 2: Budowa docelowego kontekstu i egzekucja z narzędziami
+        var executionPrompt = BuildExecutionPrompt(selectedSkill, request.Timestamp);
+        var executionChat = new Chat(_ollama, executionPrompt);
 
-        var prompt = $"Strumień: {request.RawInput}";
-
-        // OllamaSharp automatycznie generuje te klasy na podstawie atrybutu [OllamaTool]
-        var tools = new Tool[] 
-        { 
-            new SaveActionItemTool(),
-            new SaveStudyNoteTool(), 
-            new SaveMaintenanceTaskTool() 
+        var tools = new object[]
+        {
+            new ListFilesTool(),
+            new SearchTextTool(),
+            new ReadFileTool(),
+            new AppendToFileTool(),
+            new WriteFileTool()
         };
 
-        // Podpinamy nasłuchiwanie na eventy, aby widzieć w konsoli, co robi LLM (opcjonalnie)
-        chat.OnToolCall += (_, call) => Console.WriteLine($"\n[LLM WIDZI NARZĘDZIE] -> Model wywołuje: {call.Function?.Name}");
-        
-        // Chat.SendAsync przejmuje kontrolę. Jeśli wywołuje tool, robi to transparentnie w tle.
-        await foreach (var token in chat.SendAsync(prompt, tools).WithCancellation(ct))
+        executionChat.OnToolCall += (_, call) =>
+            Console.WriteLine($"[TOOL] Wywołanie: {call.Function?.Name}");
+
+        await foreach (var token in executionChat.SendAsync(request.RawInput, tools).WithCancellation(ct))
         {
-            // Możemy wyświetlać bezpośrednią odpowiedź tekstową modelu (jeśli coś mówi poza narzędziami)
             Console.Write(token);
         }
 
-        Console.WriteLine("\n[AGENT] Przetwarzanie i kompilacja zakończona pomyślnie.");
+        Console.WriteLine("\n[AGENT] Zakończono przetwarzanie.");
+    }
+
+    private async Task<SkillDefinition> RouteToSkillAsync(string rawInput, CancellationToken ct)
+    {
+        var skills = _skillRegistry.GetAllSkills();
+        if (skills.Count <= 1)
+        {
+            return _skillRegistry.GetSkillOrDefault("default");
+        }
+
+        var catalogBuilder = new StringBuilder();
+        foreach (var skill in skills)
+        {
+            catalogBuilder.AppendLine($"- {skill.Name}: {skill.Description}");
+        }
+
+        var routerSystemPrompt = $"""
+            Jesteś klasyfikatorem intencji. Wybierz jeden skill z listy, który najlepiej pasuje do wejścia użytkownika.
+            Zwróć wyłącznie samą nazwę skilla, bez kropek, cudzysłowów ani wyjaśnień.
+
+            Dostępne skille:
+            {catalogBuilder}
+            """;
+
+        var routerChat = new Chat(_ollama, routerSystemPrompt);
+        var responseBuilder = new StringBuilder();
+
+        await foreach (var token in routerChat.SendAsync(rawInput).WithCancellation(ct))
+        {
+            responseBuilder.Append(token);
+        }
+
+        var rawSkillName = responseBuilder.ToString()
+            .Trim()
+            .Trim('"', '\'', '`', '.');
+
+        return _skillRegistry.GetSkillOrDefault(rawSkillName);
+    }
+
+    private string BuildExecutionPrompt(SkillDefinition activeSkill, DateTime timestamp)
+    {
+        return $"""
+            {_skillRegistry.GetCorePrompt()}
+
+            --- AKTYWNY SKILL: {activeSkill.Name} ---
+            {activeSkill.Instructions}
+
+            Aktualny czas zrzutu (ISO 8601): {timestamp:O}
+            """;
     }
 }

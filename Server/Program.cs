@@ -1,16 +1,15 @@
 ﻿using OllamaSharp;
 using Domain;
-using Server.Infrastructure;
 using Server.Application;
+using Server.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Rejestracja infrastruktury
-builder.Services.AddSingleton<IStorageRouter, LocalMarkdownStorageRouter>();
+builder.Services.AddSingleton<IVaultFileSystem, SandboxVaultFileSystem>();
+builder.Services.AddSingleton<ISkillRegistry, FileSkillRegistry>();
 builder.Services.AddScoped<SemanticMemoryAgent>();
 
-// Rejestracja OllamaSharp z ustawionym modelem domyślnym
-builder.Services.AddSingleton<IOllamaApiClient>(sp => 
+builder.Services.AddSingleton<IOllamaApiClient>(sp =>
 {
     var client = new OllamaApiClient(new Uri("http://localhost:11434"));
     client.SelectedModel = "gemma4:e4b";
@@ -18,6 +17,13 @@ builder.Services.AddSingleton<IOllamaApiClient>(sp =>
 });
 
 var app = builder.Build();
+
+var vault = app.Services.GetRequiredService<IVaultFileSystem>();
+await VaultInitializer.EnsureInitializedAsync(vault);
+
+var skillRegistry = app.Services.GetRequiredService<ISkillRegistry>();
+skillRegistry.Reload();
+Console.WriteLine($"[SYSTEM] Załadowano skille ({skillRegistry.GetAllSkills().Count}): {string.Join(", ", skillRegistry.GetAllSkills().Select(s => s.Name))}");
 
 app.MapPost("/api/flush", async (BrainDumpRequest request, SemanticMemoryAgent agent, CancellationToken ct) =>
 {
@@ -28,7 +34,7 @@ app.MapPost("/api/flush", async (BrainDumpRequest request, SemanticMemoryAgent a
     }
     catch (Exception ex)
     {
-        return Results.Problem("Agent failed to process the dump: " + ex.Message);
+        return Results.Problem("Błąd przetwarzania: " + ex.Message);
     }
 });
 
