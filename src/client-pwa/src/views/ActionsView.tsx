@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActionProposalCard } from '../components/ActionProposalCard';
 import { AutonomyPolicyTable } from '../components/AutonomyPolicyTable';
-import { StatusBanner } from '../components/StatusBanner';
+import { NoticeBar } from '../components/NoticeBar';
 import { apiClient, type ApiClient } from '../services/apiClient';
 import type {
   ActionProposalDto,
@@ -11,8 +11,7 @@ import type {
 } from '../types/api';
 import {
   ACTION_TYPE_LABELS,
-  AUTONOMY_LEVEL_LABELS,
-  formatCalmDateTime,
+  formatDateTime,
   PROPOSAL_STATUS_LABELS,
 } from '../utils/labels';
 
@@ -49,9 +48,7 @@ export function ActionsView({
       const pendingCount = actionsData.filter((item) => item.status === 'PendingApproval').length;
       onPendingCountChange?.(pendingCount);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Nie udało się wczytać propozycji akcji.',
-      );
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd ładowania');
     } finally {
       setIsLoading(false);
     }
@@ -69,10 +66,10 @@ export function ActionsView({
     setErrorMessage(null);
     try {
       await api.approveAction(proposalId, { updatePolicyTo: updatePolicyTo ?? null });
-      setNotice('Zatwierdzono propozycję akcji.');
+      setNotice('Zatwierdzono');
       await loadAll();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Nie udało się zatwierdzić akcji.');
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd zapisu');
     } finally {
       setBusyProposalId(null);
     }
@@ -84,10 +81,10 @@ export function ActionsView({
     try {
       const reason = rejectNotes[proposalId]?.trim() || null;
       await api.rejectAction(proposalId, { reason });
-      setNotice('Odrzucono propozycję. System uwzględni to w profilu.');
+      setNotice('Odrzucono');
       await loadAll();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Nie udało się odrzucić akcji.');
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd zapisu');
     } finally {
       setBusyProposalId(null);
     }
@@ -101,13 +98,9 @@ export function ActionsView({
       setPolicies((prev) =>
         prev.map((item) => (item.actionType === updated.actionType ? updated : item)),
       );
-      setNotice(
-        `Zmieniono politykę „${ACTION_TYPE_LABELS[actionType]}” na: ${AUTONOMY_LEVEL_LABELS[level]}.`,
-      );
+      setNotice('Zapisano politykę');
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Nie udało się zaktualizować polityki.',
-      );
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd zapisu');
     } finally {
       setBusyPolicyType(null);
     }
@@ -122,34 +115,28 @@ export function ActionsView({
 
   return (
     <section className="stack-lg" aria-labelledby="actions-heading">
-      <div className="stack-sm">
+      <div className="row-between">
         <h1 id="actions-heading" className="section-heading">
-          Akcje i Meta-Reguły
+          Akcje
         </h1>
-        <p className="muted-text">
-          Zatwierdzaj działania zewnętrzne i propozycje zmian reguł. Nic ważnego nie dzieje się bez
-          Twojej kontroli.
-        </p>
+        {pendingProposals.length > 0 ? (
+          <span className="tag tag--warn">{pendingProposals.length}</span>
+        ) : null}
       </div>
 
-      {notice ? <StatusBanner tone="calm" message={notice} /> : null}
-      {errorMessage ? <StatusBanner tone="warm" message={errorMessage} /> : null}
+      {notice ? <NoticeBar tone="ok" message={notice} /> : null}
+      {errorMessage ? <NoticeBar tone="warn" message={errorMessage} /> : null}
 
       <div className="stack-md">
-        <div className="row-between">
-          <h2 className="sub-heading">Oczekujące na decyzję</h2>
-          <span className="pill pill--warm">{pendingProposals.length}</span>
-        </div>
-
         {isLoading && proposals.length === 0 ? (
-          <div className="card card--subtle">
-            <p className="muted-text">Wczytywanie propozycji…</p>
+          <div className="panel--flat">
+            <p className="muted-text">Ładowanie...</p>
           </div>
         ) : null}
 
         {!isLoading && pendingProposals.length === 0 ? (
-          <div className="card card--subtle">
-            <p className="muted-text">Brak oczekujących propozycji akcji.</p>
+          <div className="panel--flat">
+            <p className="muted-text">Brak propozycji</p>
           </div>
         ) : null}
 
@@ -166,32 +153,39 @@ export function ActionsView({
         ))}
       </div>
 
-      <AutonomyPolicyTable
-        policies={policies}
-        busyActionType={busyPolicyType}
-        onUpdatePolicy={handlePolicyChange}
-      />
+      <details className="disclosure">
+        <summary className="disclosure-summary">Polityki autonomii ({policies.length})</summary>
+        <div className="disclosure-body">
+          <AutonomyPolicyTable
+            policies={policies}
+            busyActionType={busyPolicyType}
+            onUpdatePolicy={handlePolicyChange}
+          />
+        </div>
+      </details>
 
-      {resolvedProposals.length > 0 ? (
-        <details className="card card--subtle">
-          <summary className="sub-heading" style={{ cursor: 'pointer' }}>
-            Historia decyzji ({resolvedProposals.length})
-          </summary>
-          <div className="stack-sm" style={{ marginTop: '0.85rem' }}>
-            {resolvedProposals.slice(0, 12).map((item) => (
-              <div key={item.id} className="row-between">
-                <div className="stack-sm">
-                  <span>{item.humanSummary}</span>
-                  <span className="micro-text">
-                    {ACTION_TYPE_LABELS[item.actionType]} · {formatCalmDateTime(item.createdAt)}
-                  </span>
+      <details className="disclosure">
+        <summary className="disclosure-summary">Historia ({resolvedProposals.length})</summary>
+        <div className="disclosure-body">
+          {resolvedProposals.length === 0 ? (
+            <p className="muted-text">Brak historii</p>
+          ) : (
+            <div className="stack-sm">
+              {resolvedProposals.slice(0, 12).map((item) => (
+                <div key={item.id} className="list-row">
+                  <div className="stack-sm">
+                    <span>{item.humanSummary}</span>
+                    <span className="mono-text">
+                      {ACTION_TYPE_LABELS[item.actionType]} · {formatDateTime(item.createdAt)}
+                    </span>
+                  </div>
+                  <span className="tag">{PROPOSAL_STATUS_LABELS[item.status]}</span>
                 </div>
-                <span className="pill">{PROPOSAL_STATUS_LABELS[item.status]}</span>
-              </div>
-            ))}
-          </div>
-        </details>
-      ) : null}
+              ))}
+            </div>
+          )}
+        </div>
+      </details>
     </section>
   );
 }

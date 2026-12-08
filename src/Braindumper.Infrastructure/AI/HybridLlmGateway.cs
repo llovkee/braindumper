@@ -75,7 +75,7 @@ public sealed class HybridLlmGateway : ILlmGateway
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            return Result<float[]>.Failure(Error.Validation("llm.empty_embedding_input", "Text for embedding must not be empty."));
+            return Result<float[]>.Failure(Error.Validation("llm.empty_embedding_input", "Tekst do embeddingu nie może być pusty."));
         }
 
         LlmProviderKind primaryProvider = _clientFactory.ResolveEmbeddingProvider();
@@ -136,7 +136,7 @@ public sealed class HybridLlmGateway : ILlmGateway
 
         return Result<T>.Failure(Error.ExternalFailure(
             "llm.json_parse_failed",
-            $"Model failed to produce valid JSON after {maxRepairs} repair attempt(s): {lastError.Message}"));
+            $"Model nie zwrócił poprawnego JSON po {maxRepairs} próbach naprawy: {lastError.Message}"));
     }
 
     private async Task<Result<string>> CompleteWithFallbackAsync(
@@ -167,7 +167,7 @@ public sealed class HybridLlmGateway : ILlmGateway
         {
             return Result<string>.Failure(Error.ExternalFailure(
                 "llm.provider_unavailable",
-                $"LLM provider '{provider}' is not configured or unavailable."));
+                $"Dostawca LLM '{provider}' nie jest skonfigurowany lub jest niedostępny."));
         }
 
         using CancellationTokenSource timeoutCts = CreateLinkedTimeoutCts(cancellationToken);
@@ -176,7 +176,7 @@ public sealed class HybridLlmGateway : ILlmGateway
             ChatResponse response = await client.GetResponseAsync(messages, chatOptions, timeoutCts.Token);
             string text = response.Text ?? string.Empty;
             return string.IsNullOrWhiteSpace(text)
-                ? Result<string>.Failure(Error.ExternalFailure("llm.empty_response", $"Provider '{provider}' returned empty text."))
+                ? Result<string>.Failure(Error.ExternalFailure("llm.empty_response", $"Dostawca '{provider}' zwrócił pustą odpowiedź."))
                 : Result<string>.Success(text);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -185,12 +185,12 @@ public sealed class HybridLlmGateway : ILlmGateway
         }
         catch (OperationCanceledException)
         {
-            return Result<string>.Failure(Error.ExternalFailure("llm.timeout", $"Provider '{provider}' request timed out."));
+            return Result<string>.Failure(Error.ExternalFailure("llm.timeout", $"Przekroczono czas oczekiwania na odpowiedź dostawcy '{provider}'."));
         }
         catch (Exception ex) when (ex is HttpRequestException or ClientResultException or TimeoutException or InvalidOperationException)
         {
             AiLog.ChatProviderError(_logger, provider, ex);
-            return Result<string>.Failure(Error.ExternalFailure("llm.provider_error", $"Provider '{provider}' failed: {ex.Message}"));
+            return Result<string>.Failure(Error.ExternalFailure("llm.provider_error", $"Błąd dostawcy '{provider}': {ex.Message}"));
         }
     }
 
@@ -204,7 +204,7 @@ public sealed class HybridLlmGateway : ILlmGateway
         {
             return Result<float[]>.Failure(Error.ExternalFailure(
                 "llm.embedding_provider_unavailable",
-                $"Embedding provider '{provider}' is not configured or unavailable."));
+                $"Dostawca embeddingów '{provider}' nie jest skonfigurowany lub jest niedostępny."));
         }
 
         using CancellationTokenSource timeoutCts = CreateLinkedTimeoutCts(cancellationToken);
@@ -212,7 +212,7 @@ public sealed class HybridLlmGateway : ILlmGateway
         {
             ReadOnlyMemory<float> vector = await generator.GenerateVectorAsync(text, options: null, timeoutCts.Token);
             return vector.IsEmpty
-                ? Result<float[]>.Failure(Error.ExternalFailure("llm.empty_embedding", $"Provider '{provider}' returned an empty vector."))
+                ? Result<float[]>.Failure(Error.ExternalFailure("llm.empty_embedding", $"Dostawca '{provider}' zwrócił pusty wektor."))
                 : Result<float[]>.Success(vector.ToArray());
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -221,12 +221,12 @@ public sealed class HybridLlmGateway : ILlmGateway
         }
         catch (OperationCanceledException)
         {
-            return Result<float[]>.Failure(Error.ExternalFailure("llm.embedding_timeout", $"Embedding request to '{provider}' timed out."));
+            return Result<float[]>.Failure(Error.ExternalFailure("llm.embedding_timeout", $"Przekroczono czas oczekiwania na embedding od '{provider}'."));
         }
         catch (Exception ex) when (ex is HttpRequestException or ClientResultException or TimeoutException or InvalidOperationException)
         {
             AiLog.EmbeddingProviderError(_logger, provider, ex);
-            return Result<float[]>.Failure(Error.ExternalFailure("llm.embedding_error", $"Embedding provider '{provider}' failed: {ex.Message}"));
+            return Result<float[]>.Failure(Error.ExternalFailure("llm.embedding_error", $"Błąd dostawcy embeddingów '{provider}': {ex.Message}"));
         }
     }
 

@@ -19,13 +19,13 @@ internal static class LlmJsonExtractor
     {
         if (string.IsNullOrWhiteSpace(rawResponse))
         {
-            return Result<T>.Failure(Error.ExternalFailure("llm.empty_response", "Model returned an empty response."));
+            return Result<T>.Failure(Error.ExternalFailure("llm.empty_response", "Model zwrócił pustą odpowiedź."));
         }
 
         string candidate = ExtractJsonPayload(rawResponse);
         if (string.IsNullOrWhiteSpace(candidate))
         {
-            return Result<T>.Failure(Error.ExternalFailure("llm.no_json_found", "Model response did not contain a JSON object or array."));
+            return Result<T>.Failure(Error.ExternalFailure("llm.no_json_found", "Odpowiedź modelu nie zawiera obiektu ani tablicy JSON."));
         }
 
         try
@@ -33,14 +33,14 @@ internal static class LlmJsonExtractor
             T? parsed = JsonSerializer.Deserialize<T>(candidate, SerializerOptions);
             if (parsed is null)
             {
-                return Result<T>.Failure(Error.ExternalFailure("llm.null_json", "Model JSON deserialized to null."));
+                return Result<T>.Failure(Error.ExternalFailure("llm.null_json", "Deserializacja JSON z modelu zwróciła wartość null."));
             }
 
             return Result<T>.Success(parsed);
         }
         catch (JsonException ex)
         {
-            return Result<T>.Failure(Error.ExternalFailure("llm.invalid_json", $"Invalid JSON from model: {ex.Message}"));
+            return Result<T>.Failure(Error.ExternalFailure("llm.invalid_json", $"Nieprawidłowy JSON z modelu: {ex.Message}"));
         }
     }
 

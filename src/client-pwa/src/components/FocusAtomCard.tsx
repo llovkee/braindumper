@@ -1,5 +1,5 @@
 import type { SurfacedItemDto } from '../types/api';
-import { ATOM_KIND_LABELS, ENERGY_LABELS, formatCalmDateTime } from '../utils/labels';
+import { ATOM_KIND_LABELS, ENERGY_LABELS, formatDateTime } from '../utils/labels';
 
 export type AtomQuickAction = 'complete' | 'defer' | 'archive';
 
@@ -21,15 +21,17 @@ export function FocusAtomCard({
   const microStep = atom.metadata.microStep;
 
   return (
-    <article className="card stack-md">
-      <div className="row-between">
-        <div className="row-wrap">
-          <span className="pill pill--accent">{ATOM_KIND_LABELS[atom.kind]}</span>
-          <span className="pill">Energia: {ENERGY_LABELS[atom.metadata.requiredEnergy]}</span>
-          {atom.metadata.dueAt ? (
-            <span className="pill">Termin: {formatCalmDateTime(atom.metadata.dueAt)}</span>
-          ) : null}
-        </div>
+    <article className="panel stack-md">
+      <div className="row-wrap">
+        <span className="tag tag--accent">{ATOM_KIND_LABELS[atom.kind]}</span>
+        <span className="tag">{ENERGY_LABELS[atom.metadata.requiredEnergy]}</span>
+        {atom.metadata.dueAt ? (
+          <span className="tag mono-text">{formatDateTime(atom.metadata.dueAt)}</span>
+        ) : null}
+        {atom.deferCount >= 3 ? (
+          <span className="tag tag--warn">Odłożono {atom.deferCount}x</span>
+        ) : null}
+        {item.reason ? <span className="micro-text">{item.reason}</span> : null}
       </div>
 
       <div className="stack-sm">
@@ -41,27 +43,16 @@ export function FocusAtomCard({
 
       {microStep ? (
         <div className="microstep-box">
-          <p className="microstep-label">2-minutowy mikrokrok</p>
+          <p className="microstep-label">Mikrokrok</p>
           <p style={{ margin: 0 }}>{microStep}</p>
-        </div>
-      ) : showMicroOnly ? (
-        <div className="microstep-box">
-          <p className="microstep-label">Pierwszy drobny ruch</p>
-          <p style={{ margin: 0 }}>
-            Otwórz tylko jeden dokument lub zapisz jedno zdanie — tyle wystarczy na start.
-          </p>
         </div>
       ) : null}
 
-      {item.reason ? <p className="micro-text">Dlaczego teraz: {item.reason}</p> : null}
-
-      {item.suggestGuiltFreeRelease || atom.hasChronicAvoidanceSignal ? (
-        <div className="card card--warm stack-sm">
-          <p className="micro-text" style={{ color: 'var(--text-primary)' }}>
-            To zadanie wracało już kilka razy. Możesz zrobić sam mikrokrok albo świadomie je
-            odpuścić bez poczucia winy.
-          </p>
-        </div>
+      {showMicroOnly && atom.normalizedContent ? (
+        <details className="disclosure-inline">
+          <summary className="disclosure-summary">Treść</summary>
+          <p className="muted-text disclosure-body">{atom.normalizedContent}</p>
+        </details>
       ) : null}
 
       <div className="row-wrap">
@@ -79,15 +70,15 @@ export function FocusAtomCard({
           disabled={isBusy}
           onClick={() => void onAction(atom.id, 'defer')}
         >
-          Odłóż łagodnie
+          Odłóż
         </button>
         <button
           type="button"
-          className={`btn btn--sm${item.suggestGuiltFreeRelease ? ' btn--warm' : ' btn--ghost'}`}
+          className="btn btn--sm btn--ghost"
           disabled={isBusy}
           onClick={() => void onAction(atom.id, 'archive')}
         >
-          Odpuść bez winy
+          Archiwizuj
         </button>
       </div>
     </article>

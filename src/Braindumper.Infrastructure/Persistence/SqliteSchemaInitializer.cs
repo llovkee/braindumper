@@ -26,8 +26,8 @@ public sealed class SqliteSchemaInitializer
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
-        List<string> statements = SqliteSchemaSql.CoreStatements
-            .Concat(SqliteSchemaAdaptationSql.Statements)
+        List<string> statements = SqliteCoreSchema.CoreStatements
+            .Concat(SqliteAdaptationSchema.Statements)
             .ToList();
 
         await using SqliteConnection connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);

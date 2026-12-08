@@ -131,10 +131,10 @@ public sealed class ActionPlanningStep
             Guid? sourceAtomId = ResolveSourceAtomId(action.AtomIndex, actionableAtoms);
             string payloadJson = action.Payload.HasValue ? action.Payload.Value.GetRawText() : "{}";
             string summary = string.IsNullOrWhiteSpace(action.HumanSummary)
-                ? $"Proposed action: {actionType}"
+                ? $"Akcja: {actionType}"
                 : action.HumanSummary.Trim();
             string reason = string.IsNullOrWhiteSpace(action.Reason)
-                ? "Detected external intent from thought dump."
+                ? "Wykryto intencję w zrzucie."
                 : action.Reason.Trim();
 
             Result<ActionProposal> proposed = await _autonomyPolicyEngine.ProposeAsync(

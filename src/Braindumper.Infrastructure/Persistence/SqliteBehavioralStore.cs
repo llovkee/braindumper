@@ -6,12 +6,12 @@ using Microsoft.Data.Sqlite;
 
 namespace Braindumper.Infrastructure.Persistence;
 
-internal sealed class BehavioralTraitAndEventStore
+internal sealed class SqliteBehavioralStore
 {
     private readonly SqliteConnectionFactory _connectionFactory;
     private readonly IClock? _clock;
 
-    public BehavioralTraitAndEventStore(SqliteConnectionFactory connectionFactory, IClock? clock)
+    public SqliteBehavioralStore(SqliteConnectionFactory connectionFactory, IClock? clock)
     {
         _connectionFactory = connectionFactory;
         _clock = clock;

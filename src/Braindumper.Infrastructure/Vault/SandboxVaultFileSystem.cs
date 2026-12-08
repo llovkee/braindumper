@@ -47,7 +47,7 @@ public sealed class SandboxVaultFileSystem : IVaultFileSystem, IDisposable
             if (!File.Exists(resolved.Value.FullPath))
             {
                 return Result<VaultNote>.Failure(
-                    Error.NotFound("vault.note_not_found", $"Vault note '{resolved.Value.RelativePath}' does not exist."));
+                    Error.NotFound("vault.note_not_found", $"Notatka '{resolved.Value.RelativePath}' nie istnieje."));
             }
 
             string content = await File.ReadAllTextAsync(
@@ -73,7 +73,7 @@ public sealed class SandboxVaultFileSystem : IVaultFileSystem, IDisposable
         if (content is null)
         {
             return Result<VaultNote>.Failure(
-                Error.Validation("vault.null_content", "Vault note content cannot be null."));
+                Error.Validation("vault.null_content", "Treść notatki nie może być pusta (null)."));
         }
 
         Result<ResolvedVaultPath> resolved = _pathGuard.ResolveSafePath(relativePath);
@@ -111,7 +111,7 @@ public sealed class SandboxVaultFileSystem : IVaultFileSystem, IDisposable
         if (string.IsNullOrWhiteSpace(sectionMarkdown))
         {
             return Result<VaultNote>.Failure(
-                Error.Validation("vault.empty_section", "Appended markdown section cannot be empty."));
+                Error.Validation("vault.empty_section", "Dopisywana sekcja Markdown nie może być pusta."));
         }
 
         Result<ResolvedVaultPath> resolved = _pathGuard.ResolveSafePath(relativePath);
@@ -193,7 +193,7 @@ public sealed class SandboxVaultFileSystem : IVaultFileSystem, IDisposable
         if (markdownContent is null)
         {
             return Result.Failure(
-                Error.Validation("vault.null_content", "Rule export markdown content cannot be null."));
+                Error.Validation("vault.null_content", "Treść eksportowanej reguły nie może być pusta (null)."));
         }
 
         Result<ResolvedVaultPath> resolved = _pathGuard.ResolveSystemRuleExportPath(ruleFileName);

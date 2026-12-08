@@ -72,7 +72,7 @@ internal static class SurfacingScorer
             || (effectiveEnergy == EnergyLevel.Low && hasMicroStep)
             || (atom.Metadata.ActivationFriction == ActivationFriction.High && hasMicroStep);
 
-        string reason = BuildSupportiveReason(atom, effectiveEnergy, suggestRelease, hasMicroStep);
+        string reason = BuildSelectionReason(atom, effectiveEnergy, suggestRelease);
         return new SurfacedItem(atom, score, reason, showMicroStepOnly, suggestRelease);
     }
 
@@ -117,33 +117,28 @@ internal static class SurfacingScorer
         return 0.0;
     }
 
-    private static string BuildSupportiveReason(
+    private static string BuildSelectionReason(
         ThoughtAtom atom,
         EnergyLevel effectiveEnergy,
-        bool suggestRelease,
-        bool hasMicroStep)
+        bool suggestRelease)
     {
         if (suggestRelease)
         {
-            return hasMicroStep
-                ? "Odkładane kilka razy — zacznij od 2-min kroku albo odpuść bez winy."
-                : "Odkładane kilka razy — rozbij na 2-min krok albo odpuść bez winy.";
+            return "Wielokrotnie odkładane";
         }
 
         if (effectiveEnergy == EnergyLevel.Overwhelmed)
         {
-            return hasMicroStep
-                ? "Najprostszy 2-min mikrokrok na spokojny start."
-                : "Lekkie działanie o niskim tarciu na obecny poziom obciążenia.";
+            return "Niski próg wejścia";
         }
 
         if (atom.Metadata.Urgency == UrgencyLevel.Deadline || atom.Metadata.DueAt.HasValue)
         {
-            return "Zbliża się ważny moment — dobry czas na spokojny krok.";
+            return "Bliski termin";
         }
 
         return atom.Metadata.RequiredEnergy == effectiveEnergy
-            ? "Dobrze dopasowane do bieżącego poziomu energii."
-            : "Spokojna propozycja w zasięgu Twojej energii.";
+            ? "Dopasowana energia"
+            : "Dostępne teraz";
     }
 }

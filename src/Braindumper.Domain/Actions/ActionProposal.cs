@@ -78,13 +78,13 @@ public sealed class ActionProposal
         if (effectiveAutonomy == AutonomyLevel.Disabled)
         {
             return Result<ActionProposal>.Failure(
-                Error.Forbidden("action_proposal.disabled", $"Action type {actionType} is disabled by autonomy policy."));
+                Error.Forbidden("action_proposal.disabled", $"Typ akcji {actionType} jest wyłączony przez politykę autonomii."));
         }
 
         if (string.IsNullOrWhiteSpace(payloadJson) || string.IsNullOrWhiteSpace(humanSummary))
         {
             return Result<ActionProposal>.Failure(
-                Error.Validation("action_proposal.invalid_payload", "ActionProposal requires non-empty payloadJson and humanSummary."));
+                Error.Validation("action_proposal.invalid_payload", "Propozycja akcji wymaga niepustego ładunku JSON i podsumowania."));
         }
 
         ActionProposalStatus initialStatus = effectiveAutonomy == AutonomyLevel.RequireApproval
@@ -102,7 +102,7 @@ public sealed class ActionProposal
             payloadJson.Trim(),
             humanSummary.Trim(),
             string.IsNullOrWhiteSpace(diffPreview) ? null : diffPreview,
-            string.IsNullOrWhiteSpace(reason) ? "Proposed from thought context." : reason.Trim(),
+            string.IsNullOrWhiteSpace(reason) ? "Zaproponowano na podstawie kontekstu zrzutu." : reason.Trim(),
             executionResultJson: null,
             errorMessage: null,
             createdAt,
@@ -146,7 +146,7 @@ public sealed class ActionProposal
         if (Status != ActionProposalStatus.PendingApproval)
         {
             return Result.Failure(
-                Error.Conflict("action_proposal.not_pending", "Only pending proposals can be approved."));
+                Error.Conflict("action_proposal.not_pending", "Zatwierdzić można wyłącznie oczekujące propozycje."));
         }
 
         Status = ActionProposalStatus.Approved;
@@ -159,7 +159,7 @@ public sealed class ActionProposal
         if (Status != ActionProposalStatus.PendingApproval)
         {
             return Result.Failure(
-                Error.Conflict("action_proposal.not_pending", "Only pending proposals can be rejected."));
+                Error.Conflict("action_proposal.not_pending", "Odrzucić można wyłącznie oczekujące propozycje."));
         }
 
         Status = ActionProposalStatus.Rejected;
@@ -173,7 +173,7 @@ public sealed class ActionProposal
         if (Status != ActionProposalStatus.Approved)
         {
             return Result.Failure(
-                Error.Conflict("action_proposal.not_approved", "An action must be approved before execution."));
+                Error.Conflict("action_proposal.not_approved", "Akcja musi zostać zatwierdzona przed wykonaniem."));
         }
 
         Status = ActionProposalStatus.Executed;
@@ -188,11 +188,11 @@ public sealed class ActionProposal
         if (Status != ActionProposalStatus.Approved)
         {
             return Result.Failure(
-                Error.Conflict("action_proposal.not_approved", "Only an approved action can transition to failed."));
+                Error.Conflict("action_proposal.not_approved", "Tylko zatwierdzona akcja może przejść w stan błędu."));
         }
 
         Status = ActionProposalStatus.Failed;
-        ErrorMessage = string.IsNullOrWhiteSpace(errorMessage) ? "Unknown execution error." : errorMessage.Trim();
+        ErrorMessage = string.IsNullOrWhiteSpace(errorMessage) ? "Nieznany błąd wykonania." : errorMessage.Trim();
         ExecutedAt = now;
         return Result.Success();
     }
@@ -202,7 +202,7 @@ public sealed class ActionProposal
         if (Status != ActionProposalStatus.Executed)
         {
             return Result.Failure(
-                Error.Conflict("action_proposal.not_executed", "Only executed actions can be rolled back."));
+                Error.Conflict("action_proposal.not_executed", "Cofnąć można wyłącznie wykonane akcje."));
         }
 
         Status = ActionProposalStatus.RolledBack;

@@ -43,7 +43,7 @@ internal sealed class VaultAtomicFileOperations
         if (!File.Exists(target.FullPath))
         {
             return Result.Failure(
-                Error.Conflict("vault.hash_mismatch", $"Expected existing note '{target.RelativePath}' was not found."));
+                Error.Conflict("vault.hash_mismatch", $"Nie znaleziono oczekiwanej notatki '{target.RelativePath}'."));
         }
 
         string existingContent = await File.ReadAllTextAsync(target.FullPath, Utf8NoBom, cancellationToken);
@@ -54,7 +54,7 @@ internal sealed class VaultAtomicFileOperations
             return Result.Failure(
                 Error.Conflict(
                     "vault.hash_mismatch",
-                    $"Vault note '{target.RelativePath}' was modified externally (SHA-256 mismatch)."));
+                    $"Notatka '{target.RelativePath}' została zmodyfikowana zewnętrznie (niezgodność SHA-256)."));
         }
 
         return Result.Success();
@@ -90,7 +90,7 @@ internal sealed class VaultAtomicFileOperations
         {
             TryDeleteTempFile(tempPath);
             return Result<VaultNote>.Failure(
-                Error.Unexpected("vault.io_error", $"Atomic write failed for '{target.RelativePath}': {ex.Message}"));
+                Error.Unexpected("vault.io_error", $"Błąd zapisu atomowego dla '{target.RelativePath}': {ex.Message}"));
         }
     }
 

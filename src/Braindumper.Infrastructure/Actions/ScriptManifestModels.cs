@@ -46,7 +46,7 @@ internal static partial class ScriptManifestValidator
         if (string.IsNullOrWhiteSpace(vaultRootPath))
         {
             return Result<string>.Failure(
-                Error.Validation("local_script.vault_root_missing", "Vault RootPath must be configured."));
+                Error.Validation("local_script.vault_root_missing", "Ścieżka główna Vault (RootPath) musi być skonfigurowana."));
         }
 
         string vaultRoot = Path.GetFullPath(vaultRootPath);
@@ -54,7 +54,7 @@ internal static partial class ScriptManifestValidator
         if (!IsWithinDirectory(resolved, vaultRoot))
         {
             return Result<string>.Failure(
-                Error.Forbidden(errorCode, "Resolved script or manifest path escapes the configured root directory."));
+                Error.Forbidden(errorCode, "Ścieżka skryptu lub manifestu wychodzi poza dozwolony katalog główny."));
         }
 
         return Result<string>.Success(resolved);
@@ -67,7 +67,7 @@ internal static partial class ScriptManifestValidator
         if (!File.Exists(manifestFullPath))
         {
             return Result<ScriptManifest>.Failure(
-                Error.NotFound("local_script.manifest_missing", $"Script manifest not found at '{manifestFullPath}'."));
+                Error.NotFound("local_script.manifest_missing", $"Nie znaleziono manifestu skryptów w '{manifestFullPath}'."));
         }
 
         try
@@ -77,7 +77,7 @@ internal static partial class ScriptManifestValidator
             if (manifest is null || manifest.Scripts is null)
             {
                 return Result<ScriptManifest>.Failure(
-                    Error.Validation("local_script.manifest_invalid", "Script manifest JSON must contain a scripts array."));
+                    Error.Validation("local_script.manifest_invalid", "Manifest skryptów musi zawierać tablicę scripts."));
             }
 
             return Result<ScriptManifest>.Success(manifest);
@@ -85,7 +85,7 @@ internal static partial class ScriptManifestValidator
         catch (JsonException ex)
         {
             return Result<ScriptManifest>.Failure(
-                Error.Validation("local_script.manifest_invalid_json", $"Script manifest contains invalid JSON: {ex.Message}"));
+                Error.Validation("local_script.manifest_invalid_json", $"Manifest skryptów zawiera nieprawidłowy JSON: {ex.Message}"));
         }
     }
 
@@ -94,7 +94,7 @@ internal static partial class ScriptManifestValidator
         if (string.IsNullOrWhiteSpace(rawName))
         {
             return Result<string>.Failure(
-                Error.Validation("local_script.missing_name", "ScriptName must be provided."));
+                Error.Validation("local_script.missing_name", "Nazwa skryptu (ScriptName) jest wymagana."));
         }
 
         string trimmed = rawName.Trim();
@@ -106,7 +106,7 @@ internal static partial class ScriptManifestValidator
             || !SafeScriptNameRegex().IsMatch(trimmed))
         {
             return Result<string>.Failure(
-                Error.Forbidden("local_script.invalid_name", $"Script name '{trimmed}' is invalid or contains disallowed path characters."));
+                Error.Forbidden("local_script.invalid_name", $"Nazwa skryptu '{trimmed}' jest nieprawidłowa lub zawiera niedozwolone znaki."));
         }
 
         return Result<string>.Success(trimmed);
@@ -127,7 +127,7 @@ internal static partial class ScriptManifestValidator
             if (!allowedMap.ContainsKey(providedKey))
             {
                 return Result<IReadOnlyList<string>>.Failure(
-                    Error.Forbidden("local_script.disallowed_parameter", $"Parameter '{providedKey}' is not allowlisted for script '{entry.Name}'."));
+                    Error.Forbidden("local_script.disallowed_parameter", $"Parametr '{providedKey}' nie jest dozwolony dla skryptu '{entry.Name}'."));
             }
         }
 
@@ -188,7 +188,7 @@ internal static partial class ScriptManifestValidator
             if (spec.Required)
             {
                 return Result.Failure(
-                    Error.Validation("local_script.missing_parameter", $"Required parameter '{spec.Name}' was not provided."));
+                    Error.Validation("local_script.missing_parameter", $"Brak wymaganego parametru '{spec.Name}'."));
             }
 
             return Result.Success();
@@ -200,21 +200,21 @@ internal static partial class ScriptManifestValidator
             || value.Contains('\n', StringComparison.Ordinal))
         {
             return Result.Failure(
-                Error.Forbidden("local_script.unsafe_parameter_value", $"Parameter '{spec.Name}' contains forbidden control characters."));
+                Error.Forbidden("local_script.unsafe_parameter_value", $"Parametr '{spec.Name}' zawiera niedozwolone znaki sterujące."));
         }
 
         int maxLength = spec.MaxLength > 0 ? spec.MaxLength : 256;
         if (value.Length > maxLength)
         {
             return Result.Failure(
-                Error.Validation("local_script.parameter_too_long", $"Parameter '{spec.Name}' exceeds maximum length {maxLength}."));
+                Error.Validation("local_script.parameter_too_long", $"Parametr '{spec.Name}' przekracza maksymalną długość {maxLength}."));
         }
 
         if (!string.IsNullOrWhiteSpace(spec.Pattern)
             && !Regex.IsMatch(value, spec.Pattern, RegexOptions.CultureInvariant, RegexTimeout))
         {
             return Result.Failure(
-                Error.Validation("local_script.parameter_pattern_mismatch", $"Parameter '{spec.Name}' does not match allowed pattern."));
+                Error.Validation("local_script.parameter_pattern_mismatch", $"Parametr '{spec.Name}' nie pasuje do dozwolonego wzorca."));
         }
 
         if (!string.IsNullOrWhiteSpace(spec.Flag))

@@ -19,7 +19,7 @@ export function DiffPreview({ diff }: DiffPreviewProps) {
   const lines = diff.split('\n');
 
   return (
-    <pre className="diff-block" aria-label="Podgląd zmian reguły">
+    <pre className="diff-block" aria-label="Diff">
       {lines.map((line, index) => (
         <span key={`${index}-${line.slice(0, 12)}`} className={resolveLineClass(line)}>
           {line || ' '}

@@ -60,19 +60,19 @@ public sealed class ThoughtAtom
         if (sourceDumpId == Guid.Empty)
         {
             return Result<ThoughtAtom>.Failure(
-                Error.Validation("thought_atom.empty_source_dump", "SourceDumpId must not be empty."));
+                Error.Validation("thought_atom.empty_source_dump", "Identyfikator źródłowego zrzutu nie może być pusty."));
         }
 
         if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(normalizedContent))
         {
             return Result<ThoughtAtom>.Failure(
-                Error.Validation("thought_atom.empty_text", "ThoughtAtom requires non-empty title and normalized content."));
+                Error.Validation("thought_atom.empty_text", "Atom wymaga niepustego tytułu i treści."));
         }
 
         if (metadata is null)
         {
             return Result<ThoughtAtom>.Failure(
-                Error.Validation("thought_atom.missing_metadata", "CognitiveMetadata is required and must be preserved."));
+                Error.Validation("thought_atom.missing_metadata", "Wymagane są metadane poznawcze."));
         }
 
         SpacedRepetitionState? effectiveSm2 = kind == AtomKind.Knowledge
@@ -111,7 +111,7 @@ public sealed class ThoughtAtom
         if (LifecycleState == AtomLifecycleState.Archived)
         {
             return Result.Failure(
-                Error.Conflict("thought_atom.archived", "An archived atom cannot be marked completed."));
+                Error.Conflict("thought_atom.archived", "Zarchiwizowanego atomu nie można oznaczyć jako ukończonego."));
         }
 
         LifecycleState = AtomLifecycleState.Completed;
@@ -126,7 +126,7 @@ public sealed class ThoughtAtom
         if (LifecycleState is AtomLifecycleState.Completed or AtomLifecycleState.Archived)
         {
             return Result.Failure(
-                Error.Conflict("thought_atom.cannot_defer", "Completed or archived atoms cannot be deferred."));
+                Error.Conflict("thought_atom.cannot_defer", "Ukończonych ani zarchiwizowanych atomów nie można odkładać."));
         }
 
         LifecycleState = AtomLifecycleState.Deferred;
@@ -157,7 +157,7 @@ public sealed class ThoughtAtom
         if (Kind != AtomKind.Knowledge && SpacedRepetition is null)
         {
             return Result<SpacedRepetitionState>.Failure(
-                Error.Validation("thought_atom.not_reviewable", "Only knowledge atoms with spaced repetition state support SM-2 reviews."));
+                Error.Validation("thought_atom.not_reviewable", "Powtórki SM-2 obsługują wyłącznie atomy wiedzy."));
         }
 
         SpacedRepetitionState current = SpacedRepetition ?? SpacedRepetitionState.CreateInitial(CreatedAt);
@@ -182,13 +182,13 @@ public sealed class ThoughtAtom
         if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(normalizedContent))
         {
             return Result.Failure(
-                Error.Validation("thought_atom.invalid_enrichment", "Title and normalized content cannot be empty."));
+                Error.Validation("thought_atom.invalid_enrichment", "Tytuł i treść nie mogą być puste."));
         }
 
         if (metadata is null)
         {
             return Result.Failure(
-                Error.Validation("thought_atom.missing_metadata", "CognitiveMetadata must be preserved during enrichment."));
+                Error.Validation("thought_atom.missing_metadata", "Metadane poznawcze muszą zostać zachowane podczas wzbogacania."));
         }
 
         Title = title.Trim();

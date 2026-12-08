@@ -71,7 +71,6 @@ public static class DependencyInjection
         services.TryAddSingleton<IDumpProcessingSignal, DumpProcessingSignal>();
         services.TryAddSingleton<IRealtimeEventPublisher, InMemoryRealtimeEventPublisher>();
         services.AddSingleton<IVaultFileSystem, SandboxVaultFileSystem>();
-        services.AddSingleton<VaultMarkdownFormatter>();
     }
 
     private static void RegisterPersistence(IServiceCollection services)

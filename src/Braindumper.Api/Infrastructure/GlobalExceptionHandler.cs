@@ -37,7 +37,7 @@ internal sealed class GlobalExceptionHandler : IExceptionHandler
             return await WriteProblemAsync(
                 httpContext,
                 badRequest.StatusCode,
-                "Invalid request payload",
+                "Nieprawidłowe żądanie",
                 badRequest.Message,
                 "http.bad_request",
                 cancellationToken);
@@ -46,12 +46,12 @@ internal sealed class GlobalExceptionHandler : IExceptionHandler
         ApiLog.UnhandledRequestException(_logger, httpContext.Request.Method, httpContext.Request.Path, exception);
         string detail = _environment.IsDevelopment()
             ? exception.Message
-            : "An unexpected server error occurred.";
+            : "Wystąpił nieoczekiwany błąd serwera.";
 
         return await WriteProblemAsync(
             httpContext,
             StatusCodes.Status500InternalServerError,
-            "Internal server error",
+            "Błąd serwera",
             detail,
             "http.unexpected_error",
             cancellationToken);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppNavigation, type AppTab } from './components/AppNavigation';
+import { ThemePicker } from './components/ThemePicker';
 import { useTheme } from './hooks/useTheme';
 import { apiClient, type ApiClient } from './services/apiClient';
 import { offlineDumpQueue, type OfflineDumpQueue } from './services/offlineQueue';
@@ -7,8 +8,8 @@ import { SseClient, type SseConnectionState } from './services/sseClient';
 import { SSE_EVENT_TYPES, type SseEventEnvelope } from './types/api';
 import { ActionsView } from './views/ActionsView';
 import { CaptureView, type RecentCaptureItem } from './views/CaptureView';
-import { ProfileVaultView } from './views/ProfileVaultView';
 import { SurfaceView } from './views/SurfaceView';
+import { WorkspaceView } from './views/WorkspaceView';
 
 export interface AppProps {
   api?: ApiClient;
@@ -26,7 +27,7 @@ export function App({
   queue = offlineDumpQueue,
   enableSse = true,
 }: AppProps) {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<AppTab>('capture');
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine !== false,
@@ -36,7 +37,7 @@ export function App({
   const [recentCaptures, setRecentCaptures] = useState<RecentCaptureItem[]>([]);
   const [surfaceRefreshToken, setSurfaceRefreshToken] = useState(0);
   const [actionsRefreshToken, setActionsRefreshToken] = useState(0);
-  const [profileRefreshToken, setProfileRefreshToken] = useState(0);
+  const [workspaceRefreshToken, setWorkspaceRefreshToken] = useState(0);
 
   const handleSseEvent = useCallback((envelope: SseEventEnvelope) => {
     const payload = (envelope.payload ?? {}) as DumpEventPayload;
@@ -70,7 +71,7 @@ export function App({
         setSurfaceRefreshToken((value) => value + 1);
         break;
       case SSE_EVENT_TYPES.ProfileUpdated:
-        setProfileRefreshToken((value) => value + 1);
+        setWorkspaceRefreshToken((value) => value + 1);
         break;
       default:
         break;
@@ -91,15 +92,17 @@ export function App({
   useEffect(() => {
     return queue.attachAutoSync((request) => api.createDump(request), {
       onFlush: (result) => {
-        setRecentCaptures((prev) => [
-          ...result.responses.map((res) => ({
-            dumpId: res.dumpId,
-            preview: 'Zsynchronizowano z kolejki offline',
-            status: res.status,
-            capturedAt: res.capturedAt,
-          })),
-          ...prev,
-        ].slice(0, 6));
+        setRecentCaptures((prev) =>
+          [
+            ...result.responses.map((res) => ({
+              dumpId: res.dumpId,
+              preview: 'Kolejka offline',
+              status: res.status,
+              capturedAt: res.capturedAt,
+            })),
+            ...prev,
+          ].slice(0, 6),
+        );
       },
     });
   }, [api, queue]);
@@ -130,42 +133,37 @@ export function App({
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div className="app-header-inner">
-          <div className="app-brand">
-            <span className="app-brand-mark" aria-hidden="true">
-              ◌
-            </span>
-            <span>braindumper</span>
-          </div>
-
-          <AppNavigation
-            variant="desktop"
-            activeTab={activeTab}
-            pendingActionsCount={pendingActionsCount}
-            onSelectTab={setActiveTab}
-          />
-
-          <div className="app-header-actions">
-            {!isOnline ? (
-              <span className="pill pill--warm">Offline</span>
-            ) : sseState === 'connected' ? (
-              <span className="pill pill--accent" title="Połączono z aktualizacjami na żywo">
-                Online
-              </span>
-            ) : null}
-
-            <button
-              type="button"
-              className="btn btn--sm btn--ghost"
-              onClick={toggleTheme}
-              aria-label={theme === 'light' ? 'Przełącz na tryb ciemny' : 'Przełącz na tryb jasny'}
-            >
-              {theme === 'light' ? 'Ciemny' : 'Jasny'}
-            </button>
-          </div>
+      <aside className="app-sidebar">
+        <div className="app-brand">
+          <span className="app-brand-mark" aria-hidden="true">
+            #
+          </span>
+          <span>braindumper</span>
         </div>
-      </header>
+
+        <AppNavigation
+          variant="desktop"
+          activeTab={activeTab}
+          pendingActionsCount={pendingActionsCount}
+          onSelectTab={setActiveTab}
+        />
+
+        <div className="sidebar-footer">
+          {!isOnline ? (
+            <span className="conn-status conn-status--offline">
+              <span className="conn-dot" aria-hidden="true" />
+              Offline
+            </span>
+          ) : sseState === 'connected' ? (
+            <span className="conn-status">
+              <span className="conn-dot" aria-hidden="true" />
+              Online
+            </span>
+          ) : null}
+
+          <ThemePicker theme={theme} onChange={setTheme} />
+        </div>
+      </aside>
 
       <main className="app-main">
         {activeTab === 'capture' ? (
@@ -190,8 +188,8 @@ export function App({
           />
         ) : null}
 
-        {activeTab === 'profile' ? (
-          <ProfileVaultView api={api} refreshToken={profileRefreshToken} />
+        {activeTab === 'workspace' ? (
+          <WorkspaceView api={api} refreshToken={workspaceRefreshToken} />
         ) : null}
       </main>
 

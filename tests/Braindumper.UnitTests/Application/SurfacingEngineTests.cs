@@ -106,8 +106,7 @@ public sealed class SurfacingEngineTests
 
         SurfacedItem item = Assert.Single(plan.FocusItems);
         Assert.True(item.SuggestGuiltFreeRelease);
-        Assert.Contains("2-min", item.Reason, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("odpuść bez winy", item.Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Wielokrotnie odkładane", item.Reason);
         Assert.DoesNotContain("zaleg", item.Reason, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("overdue", item.Reason, StringComparison.OrdinalIgnoreCase);
     }

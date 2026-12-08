@@ -93,7 +93,7 @@ public sealed class WebhookActionPlugin : IActionPlugin
             {
                 return Result<ActionExecutionResult>.Failure(Error.ExternalFailure(
                     "webhook.http_error",
-                    $"Webhook '{call.WebhookName}' returned HTTP {(int)response.StatusCode}."));
+                    $"Webhook '{call.WebhookName}' zwrócił błąd HTTP {(int)response.StatusCode}."));
             }
 
             string outputJson = JsonSerializer.Serialize(new
@@ -105,7 +105,7 @@ public sealed class WebhookActionPlugin : IActionPlugin
 
             return Result<ActionExecutionResult>.Success(new ActionExecutionResult(
                 true,
-                $"Webhook '{call.WebhookName}' succeeded with HTTP {(int)response.StatusCode}.",
+                $"Wywołano webhook '{call.WebhookName}' (HTTP {(int)response.StatusCode}).",
                 outputJson));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -116,14 +116,14 @@ public sealed class WebhookActionPlugin : IActionPlugin
         {
             return Result<ActionExecutionResult>.Failure(Error.ExternalFailure(
                 "webhook.timeout",
-                $"Webhook '{call.WebhookName}' timed out after {timeoutSeconds}s."));
+                $"Przekroczono limit czasu ({timeoutSeconds}s) dla webhooka '{call.WebhookName}'."));
         }
         catch (HttpRequestException ex)
         {
             ActionsLog.WebhookNetworkError(_logger, call.WebhookName, ex);
             return Result<ActionExecutionResult>.Failure(Error.ExternalFailure(
                 "webhook.network_error",
-                $"Webhook '{call.WebhookName}' failed: {ex.Message}"));
+                $"Błąd sieci webhooka '{call.WebhookName}': {ex.Message}"));
         }
     }
 
@@ -132,7 +132,7 @@ public sealed class WebhookActionPlugin : IActionPlugin
         if (proposal.ActionType != ActionType.CallWebhook)
         {
             return Result<ResolvedWebhookCall>.Failure(
-                Error.Validation("webhook.wrong_action_type", $"Expected CallWebhook but got {proposal.ActionType}."));
+                Error.Validation("webhook.wrong_action_type", $"Oczekiwano CallWebhook, otrzymano {proposal.ActionType}."));
         }
 
         WebhookActionPayload? payload;
@@ -143,34 +143,34 @@ public sealed class WebhookActionPlugin : IActionPlugin
         catch (JsonException ex)
         {
             return Result<ResolvedWebhookCall>.Failure(
-                Error.Validation("webhook.invalid_json", $"Webhook payload is invalid JSON: {ex.Message}"));
+                Error.Validation("webhook.invalid_json", $"Nieprawidłowy JSON ładunku webhooka: {ex.Message}"));
         }
 
         if (payload is null || string.IsNullOrWhiteSpace(payload.WebhookName))
         {
             return Result<ResolvedWebhookCall>.Failure(
-                Error.Validation("webhook.missing_name", "Webhook action requires a non-empty webhookName."));
+                Error.Validation("webhook.missing_name", "Akcja webhook wymaga niepustej nazwy webhookName."));
         }
 
         string webhookName = payload.WebhookName.Trim();
         if (!_options.AllowedWebhooks.TryGetValue(webhookName, out WebhookEndpointOptions? endpointOptions))
         {
             return Result<ResolvedWebhookCall>.Failure(
-                Error.Forbidden("webhook.not_allowlisted", $"Webhook '{webhookName}' is not present in AllowedWebhooks."));
+                Error.Forbidden("webhook.not_allowlisted", $"Webhook '{webhookName}' nie znajduje się na liście dozwolonych (AllowedWebhooks)."));
         }
 
         if (!Uri.TryCreate(endpointOptions.Endpoint?.Trim(), UriKind.Absolute, out Uri? endpointUri)
             || (endpointUri.Scheme != Uri.UriSchemeHttp && endpointUri.Scheme != Uri.UriSchemeHttps))
         {
             return Result<ResolvedWebhookCall>.Failure(
-                Error.Validation("webhook.invalid_endpoint", $"Allowlisted webhook '{webhookName}' has an invalid endpoint URI."));
+                Error.Validation("webhook.invalid_endpoint", $"Webhook '{webhookName}' ma nieprawidłowy adres URI."));
         }
 
         string method = string.IsNullOrWhiteSpace(endpointOptions.Method) ? "POST" : endpointOptions.Method.Trim().ToUpperInvariant();
         if (!AllowedHttpMethods.Contains(method))
         {
             return Result<ResolvedWebhookCall>.Failure(
-                Error.Validation("webhook.invalid_method", $"Webhook '{webhookName}' uses unsupported HTTP method '{method}'."));
+                Error.Validation("webhook.invalid_method", $"Webhook '{webhookName}' używa nieobsługiwanej metody HTTP '{method}'."));
         }
 
         return Result<ResolvedWebhookCall>.Success(new ResolvedWebhookCall(webhookName, endpointUri, method, endpointOptions, payload.Body));
@@ -201,7 +201,7 @@ public sealed class WebhookActionPlugin : IActionPlugin
         {
             return Result.Failure(Error.ExternalFailure(
                 "webhook.auth_env_not_configured",
-                "Webhook auth header name is configured without AuthHeaderValueEnv."));
+                "Skonfigurowano nagłówek autoryzacji webhooka bez zmiennej AuthHeaderValueEnv."));
         }
 
         string? secret = Environment.GetEnvironmentVariable(options.AuthHeaderValueEnv);
@@ -209,7 +209,7 @@ public sealed class WebhookActionPlugin : IActionPlugin
         {
             return Result.Failure(Error.ExternalFailure(
                 "webhook.auth_env_missing",
-                $"Webhook auth environment variable '{options.AuthHeaderValueEnv}' is not set."));
+                $"Zmienna środowiskowa autoryzacji webhooka '{options.AuthHeaderValueEnv}' nie jest ustawiona."));
         }
 
         request.Headers.TryAddWithoutValidation(options.AuthHeaderName.Trim(), secret);

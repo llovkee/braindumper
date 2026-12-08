@@ -76,7 +76,7 @@ public sealed class CognitivePipeline : ICognitivePipeline
         if (dump is null)
         {
             return Result<PipelineRunResult>.Failure(
-                Error.NotFound("thought_dump.not_found", $"ThoughtDump '{dumpId}' was not found."));
+                Error.NotFound("thought_dump.not_found", $"Nie znaleziono zrzutu myśli '{dumpId}'."));
         }
 
         Result startResult = dump.MarkProcessing();

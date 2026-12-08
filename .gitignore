@@ -10,5 +10,7 @@ dist/
 *.db-wal
 *.db-shm
 src/Braindumper.Api/wwwroot/
+data/
+src/Braindumper.Api/data/
 .env
 .env.local

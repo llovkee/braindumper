@@ -25,7 +25,7 @@ public sealed class SqlitePushSubscriptionRepository : IPushSubscriptionReposito
             || string.IsNullOrWhiteSpace(subscription.Auth))
         {
             return Result<PushSubscriptionRecord>.Failure(
-                Error.Validation("push_subscription.invalid", "Push subscription requires endpoint, p256dh, and auth."));
+                Error.Validation("push_subscription.invalid", "Subskrypcja push wymaga pól endpoint, p256dh i auth."));
         }
 
         string normalizedEndpoint = subscription.Endpoint.Trim();
@@ -53,7 +53,7 @@ public sealed class SqlitePushSubscriptionRepository : IPushSubscriptionReposito
         return stored is not null
             ? Result<PushSubscriptionRecord>.Success(stored)
             : Result<PushSubscriptionRecord>.Failure(
-                Error.Unexpected("push_subscription.persist_failed", "Failed to read back persisted push subscription."));
+                Error.Unexpected("push_subscription.persist_failed", "Nie udało się odczytać zapisanej subskrypcji push."));
     }
 
     public async Task<IReadOnlyList<PushSubscriptionRecord>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -81,7 +81,7 @@ public sealed class SqlitePushSubscriptionRepository : IPushSubscriptionReposito
         if (string.IsNullOrWhiteSpace(endpoint))
         {
             return Result.Failure(
-                Error.Validation("push_subscription.empty_endpoint", "Push subscription endpoint cannot be empty."));
+                Error.Validation("push_subscription.empty_endpoint", "Adres subskrypcji push nie może być pusty."));
         }
 
         await using SqliteConnection connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);

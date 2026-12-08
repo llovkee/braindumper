@@ -40,20 +40,28 @@ function createMockApi(overrides: Partial<ApiClient> = {}): ApiClient {
 }
 
 describe('CaptureView', () => {
-  it('submits thought dump with optional energy chip and shows calm confirmation', async () => {
+  it('submits dump with energy chip and telegraphic confirmation without instructional copy', async () => {
     const user = userEvent.setup();
     const api = createMockApi();
     const queue = new OfflineDumpQueue({ forceMemoryStorage: true });
     const onCaptured = vi.fn();
 
-    render(<CaptureView api={api} queue={queue} isOnline onCaptured={onCaptured} />);
+    const { container } = render(
+      <CaptureView api={api} queue={queue} isOnline onCaptured={onCaptured} />,
+    );
 
-    const textarea = screen.getByLabelText(/co teraz zaprząta ci głowę/i);
+    const textarea = screen.getByLabelText('Nowa myśl');
     expect(textarea).toHaveFocus();
+    expect(textarea).toHaveAttribute('placeholder', 'Nowa myśl...');
+
+    const text = container.textContent?.toLowerCase() ?? '';
+    expect(text).not.toContain('wyrzuć wszystko');
+    expect(text).not.toContain('co teraz zaprząta');
+    expect(text).not.toContain('opcjonalnie');
 
     await user.type(textarea, 'Znowu odkładam fakturę za prąd i kup mleko');
     await user.click(screen.getByRole('button', { name: /przeciążenie/i }));
-    await user.click(screen.getByRole('button', { name: /zapisz myśl/i }));
+    await user.click(screen.getByRole('button', { name: 'Zapisz' }));
 
     await waitFor(() => {
       expect(api.createDump).toHaveBeenCalledTimes(1);
@@ -67,19 +75,19 @@ describe('CaptureView', () => {
       }),
     );
 
-    expect(screen.getByRole('status')).toHaveTextContent(/zapisano/i);
+    expect(screen.getByRole('status')).toHaveTextContent('Zapisano');
     expect(textarea).toHaveValue('');
     expect(onCaptured).toHaveBeenCalledTimes(1);
   });
 
-  it('queues dump locally when offline without losing user text', async () => {
+  it('queues dump locally when offline and shows compact queue counter', async () => {
     const user = userEvent.setup();
     const api = createMockApi();
     const queue = new OfflineDumpQueue({ forceMemoryStorage: true });
 
     render(<CaptureView api={api} queue={queue} isOnline={false} />);
 
-    const textarea = screen.getByLabelText(/co teraz zaprząta ci głowę/i);
+    const textarea = screen.getByLabelText('Nowa myśl');
     await user.type(textarea, 'Zapis w trybie samolotowym{Control>}{Enter}{/Control}');
 
     await waitFor(async () => {
@@ -87,18 +95,22 @@ describe('CaptureView', () => {
     });
 
     expect(api.createDump).not.toHaveBeenCalled();
-    expect(screen.getByText(/kolejka offline: 1 zrzut czeka/i)).toBeInTheDocument();
+    expect(screen.getByText('Offline: 1')).toBeInTheDocument();
   });
 
-  it('disables microphone button gracefully when Web Speech API is unavailable', async () => {
+  it('disables microphone button without rendering explanatory sentence next to it', async () => {
     const api = createMockApi();
     const queue = new OfflineDumpQueue({ forceMemoryStorage: true });
 
-    render(<CaptureView api={api} queue={queue} isOnline />);
+    const { container } = render(<CaptureView api={api} queue={queue} isOnline />);
 
     await waitFor(() => {
-      const micButton = screen.getByRole('button', { name: /mikrofon/i });
+      const micButton = screen.getByRole('button', { name: 'Mikrofon' });
       expect(micButton).toBeDisabled();
+      expect(micButton).toHaveAttribute('title', 'Brak obsługi głosu');
     });
+
+    expect(container.textContent).not.toContain('Brak obsługi głosu');
+    expect(container.textContent).not.toContain('przeglądarka nie obsługuje');
   });
 });

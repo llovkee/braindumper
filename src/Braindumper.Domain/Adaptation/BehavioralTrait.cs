@@ -48,13 +48,13 @@ public sealed class BehavioralTrait
         if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(value))
         {
             return Result<BehavioralTrait>.Failure(
-                Error.Validation("behavioral_trait.invalid_key_value", "BehavioralTrait requires non-empty key and value."));
+                Error.Validation("behavioral_trait.invalid_key_value", "Cecha wymaga niepustego klucza i wartości."));
         }
 
         if (double.IsNaN(confidence) || double.IsInfinity(confidence) || confidence is < 0.0 or > 1.0)
         {
             return Result<BehavioralTrait>.Failure(
-                Error.Validation("behavioral_trait.invalid_confidence", "Trait confidence must be between 0.0 and 1.0."));
+                Error.Validation("behavioral_trait.invalid_confidence", "Pewność cechy musi mieścić się w zakresie 0.0-1.0."));
         }
 
         return Result<BehavioralTrait>.Success(new BehavioralTrait(
@@ -62,7 +62,7 @@ public sealed class BehavioralTrait
             key.Trim(),
             value.Trim(),
             confidence,
-            string.IsNullOrWhiteSpace(evidenceSummary) ? "Inferred locally from recent interactions." : evidenceSummary.Trim(),
+            string.IsNullOrWhiteSpace(evidenceSummary) ? "Wywnioskowano lokalnie na podstawie zdarzeń." : evidenceSummary.Trim(),
             overrideState,
             updatedAt));
     }
@@ -100,7 +100,7 @@ public sealed class BehavioralTrait
         if (string.IsNullOrWhiteSpace(value) || double.IsNaN(confidence) || confidence is < 0.0 or > 1.0)
         {
             return Result.Failure(
-                Error.Validation("behavioral_trait.invalid_refresh", "Invalid inferred trait value or confidence."));
+                Error.Validation("behavioral_trait.invalid_refresh", "Nieprawidłowa wartość lub pewność cechy."));
         }
 
         Value = value.Trim();

@@ -51,19 +51,19 @@ public sealed record SpacedRepetitionState
         if (double.IsNaN(easeFactor) || double.IsInfinity(easeFactor) || easeFactor < MinimumEaseFactor)
         {
             return Result<SpacedRepetitionState>.Failure(
-                Error.Validation("sm2.invalid_ease_factor", $"EaseFactor must be at least {MinimumEaseFactor}."));
+                Error.Validation("sm2.invalid_ease_factor", $"Współczynnik łatwości musi wynosić co najmniej {MinimumEaseFactor}."));
         }
 
         if (intervalDays < 0)
         {
             return Result<SpacedRepetitionState>.Failure(
-                Error.Validation("sm2.invalid_interval", "IntervalDays cannot be negative."));
+                Error.Validation("sm2.invalid_interval", "Interwał powtórki nie może być ujemny."));
         }
 
         if (repetitions < 0)
         {
             return Result<SpacedRepetitionState>.Failure(
-                Error.Validation("sm2.invalid_repetitions", "Repetitions cannot be negative."));
+                Error.Validation("sm2.invalid_repetitions", "Liczba powtórek nie może być ujemna."));
         }
 
         return Result<SpacedRepetitionState>.Success(
@@ -75,7 +75,7 @@ public sealed record SpacedRepetitionState
         if (quality is < MinimumQuality or > MaximumQuality)
         {
             return Result<SpacedRepetitionState>.Failure(
-                Error.Validation("sm2.invalid_quality", $"Review quality must be between {MinimumQuality} and {MaximumQuality}."));
+                Error.Validation("sm2.invalid_quality", $"Ocena powtórki musi mieścić się w zakresie {MinimumQuality}-{MaximumQuality}."));
         }
 
         double delta = 0.1 - ((5 - quality) * (0.08 + ((5 - quality) * 0.02)));

@@ -51,7 +51,7 @@ public sealed class ActionExecutionService : IActionExecutionService
         if (proposal is null)
         {
             return Result<ActionProposal>.Failure(
-                Error.NotFound("action_proposal.not_found", $"ActionProposal '{proposalId}' was not found."));
+                Error.NotFound("action_proposal.not_found", $"Nie znaleziono propozycji akcji '{proposalId}'."));
         }
 
         DateTimeOffset now = _clock.UtcNow;
@@ -67,7 +67,7 @@ public sealed class ActionExecutionService : IActionExecutionService
             return Result<ActionProposal>.Failure(persistApproval.Error);
         }
 
-        await ActionExecutionAuditHelper.RecordPolicyDecisionAsync(_profileRepository, proposal, approved: true, now, cancellationToken);
+        await ActionAuditRecorder.RecordPolicyDecisionAsync(_profileRepository, proposal, approved: true, now, cancellationToken);
         return await ExecuteApprovedAsync(proposal, notifyAfter: false, cancellationToken);
     }
 
@@ -80,7 +80,7 @@ public sealed class ActionExecutionService : IActionExecutionService
         if (proposal is null)
         {
             return Result<ActionProposal>.Failure(
-                Error.NotFound("action_proposal.not_found", $"ActionProposal '{proposalId}' was not found."));
+                Error.NotFound("action_proposal.not_found", $"Nie znaleziono propozycji akcji '{proposalId}'."));
         }
 
         DateTimeOffset now = _clock.UtcNow;
@@ -96,9 +96,9 @@ public sealed class ActionExecutionService : IActionExecutionService
             return Result<ActionProposal>.Failure(updateResult.Error);
         }
 
-        await ActionExecutionAuditHelper.RecordPolicyDecisionAsync(_profileRepository, proposal, approved: false, now, cancellationToken);
+        await ActionAuditRecorder.RecordPolicyDecisionAsync(_profileRepository, proposal, approved: false, now, cancellationToken);
         ActionsLog.ProposalRejected(_logger, proposal.Id, proposal.ActionType);
-        await ActionExecutionAuditHelper.PublishActionUpdatedAsync(_eventPublisher, proposal, notifyAfter: false, now, cancellationToken);
+        await ActionAuditRecorder.PublishActionUpdatedAsync(_eventPublisher, proposal, notifyAfter: false, now, cancellationToken);
         return Result<ActionProposal>.Success(proposal);
     }
 
@@ -112,7 +112,7 @@ public sealed class ActionExecutionService : IActionExecutionService
         if (proposal.Status != ActionProposalStatus.Approved)
         {
             return Result<ActionProposal>.Failure(
-                Error.Conflict("action_proposal.not_approved", "Proposal must be approved before execution."));
+                Error.Conflict("action_proposal.not_approved", "Propozycja wymaga zatwierdzenia przed wykonaniem."));
         }
 
         Result<string> executionResult = proposal.ActionType == ActionType.UpsertAdaptationRule
@@ -138,7 +138,7 @@ public sealed class ActionExecutionService : IActionExecutionService
         }
 
         ActionsLog.ProposalExecuted(_logger, proposal.Id, proposal.ActionType);
-        await ActionExecutionAuditHelper.PublishActionUpdatedAsync(_eventPublisher, proposal, notifyAfter, now, cancellationToken);
+        await ActionAuditRecorder.PublishActionUpdatedAsync(_eventPublisher, proposal, notifyAfter, now, cancellationToken);
         return Result<ActionProposal>.Success(proposal);
     }
 
@@ -146,7 +146,7 @@ public sealed class ActionExecutionService : IActionExecutionService
         ActionProposal proposal,
         CancellationToken cancellationToken)
     {
-        Result<RuleUpsertRequest> parsed = ActionExecutionAuditHelper.DeserializeRuleRequest(proposal.PayloadJson);
+        Result<RuleUpsertRequest> parsed = ActionAuditRecorder.DeserializeRuleRequest(proposal.PayloadJson);
         if (parsed.IsFailure)
         {
             return Result<string>.Failure(parsed.Error);
@@ -181,14 +181,14 @@ public sealed class ActionExecutionService : IActionExecutionService
         if (plugin is null)
         {
             return Result<string>.Failure(
-                Error.NotFound("action.plugin_missing", $"No plugin registered for action type '{proposal.ActionType}'."));
+                Error.NotFound("action.plugin_missing", $"Brak wtyczki dla typu akcji '{proposal.ActionType}'."));
         }
 
         ActionValidationResult validation = await plugin.ValidateAsync(proposal, cancellationToken);
         if (!validation.IsValid)
         {
             return Result<string>.Failure(
-                Error.Validation("action.validation_failed", validation.ErrorMessage ?? "Action payload validation failed."));
+                Error.Validation("action.validation_failed", validation.ErrorMessage ?? "Walidacja ładunku akcji nie powiodła się."));
         }
 
         Result<ActionExecutionResult> execResult = await plugin.ExecuteAsync(proposal, cancellationToken);
@@ -219,7 +219,7 @@ public sealed class ActionExecutionService : IActionExecutionService
         proposal.MarkFailed(error.Message, now);
         await _proposalRepository.UpdateAsync(proposal, cancellationToken);
         ActionsLog.ProposalExecutionFailed(_logger, proposal.Id, proposal.ActionType, error.Code, error.Message);
-        await ActionExecutionAuditHelper.PublishActionUpdatedAsync(_eventPublisher, proposal, notifyAfter: false, now, cancellationToken);
+        await ActionAuditRecorder.PublishActionUpdatedAsync(_eventPublisher, proposal, notifyAfter: false, now, cancellationToken);
         return Result<ActionProposal>.Failure(error);
     }
 }

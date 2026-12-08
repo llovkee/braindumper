@@ -30,7 +30,7 @@ internal sealed class CalDavEventUploader
             || (baseUri.Scheme != Uri.UriSchemeHttp && baseUri.Scheme != Uri.UriSchemeHttps))
         {
             return Result<string>.Failure(
-                Error.Validation("calendar.invalid_caldav_endpoint", "Configured CalDAV endpoint is not a valid HTTP/HTTPS URI."));
+                Error.Validation("calendar.invalid_caldav_endpoint", "Skonfigurowany adres CalDAV nie jest poprawnym URI HTTP/HTTPS."));
         }
 
         string baseUrl = baseUri.AbsoluteUri.EndsWith('/') ? baseUri.AbsoluteUri : baseUri.AbsoluteUri + "/";
@@ -58,7 +58,7 @@ internal sealed class CalDavEventUploader
             {
                 return Result<string>.Failure(Error.ExternalFailure(
                     "calendar.caldav_http_error",
-                    $"CalDAV PUT failed with HTTP {(int)response.StatusCode}."));
+                    $"Żądanie CalDAV PUT zakończyło się błędem HTTP {(int)response.StatusCode}."));
             }
 
             return Result<string>.Success(resourceUri.AbsoluteUri);
@@ -69,12 +69,12 @@ internal sealed class CalDavEventUploader
         }
         catch (OperationCanceledException)
         {
-            return Result<string>.Failure(Error.ExternalFailure("calendar.caldav_timeout", "CalDAV PUT request timed out."));
+            return Result<string>.Failure(Error.ExternalFailure("calendar.caldav_timeout", "Przekroczono czas oczekiwania na żądanie CalDAV PUT."));
         }
         catch (HttpRequestException ex)
         {
             ActionsLog.CalDavNetworkError(_logger, resourceUri, ex);
-            return Result<string>.Failure(Error.ExternalFailure("calendar.caldav_network_error", $"CalDAV PUT failed: {ex.Message}"));
+            return Result<string>.Failure(Error.ExternalFailure("calendar.caldav_network_error", $"Błąd sieci CalDAV PUT: {ex.Message}"));
         }
     }
 
@@ -93,7 +93,7 @@ internal sealed class CalDavEventUploader
         {
             return Result.Failure(Error.ExternalFailure(
                 "calendar.caldav_credentials_missing",
-                $"CalDAV password environment variable '{options.CalDavPasswordEnv}' is not set."));
+                $"Zmienna środowiskowa hasła CalDAV '{options.CalDavPasswordEnv}' nie jest ustawiona."));
         }
 
         string rawCredentials = $"{options.CalDavUsername.Trim()}:{password}";

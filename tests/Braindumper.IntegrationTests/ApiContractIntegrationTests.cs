@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Braindumper.IntegrationTests;
 
-public sealed class PwaIntegrationAndContractTests
+public sealed class ApiContractIntegrationTests
 {
     [Fact]
     public async Task GetHealth_Returns200Ok_WithPwaExpectedCamelCasePayload()

@@ -40,7 +40,7 @@ public sealed class AtomDecompositionStep
         if (rawAtoms is null || rawAtoms.Count == 0)
         {
             return Result<IReadOnlyList<DecomposedAtomDraft>>.Failure(
-                Error.ExternalFailure("pipeline.empty_decomposition", "LLM decomposition produced zero thought atoms."));
+                Error.ExternalFailure("pipeline.empty_decomposition", "Dekompozycja LLM nie wygenerowała żadnych atomów myśli."));
         }
 
         DateTimeOffset now = _clock.UtcNow;
@@ -58,7 +58,7 @@ public sealed class AtomDecompositionStep
         if (drafts.Count == 0)
         {
             return Result<IReadOnlyList<DecomposedAtomDraft>>.Failure(
-                Error.ExternalFailure("pipeline.invalid_decomposition", "None of the decomposed thought atoms were valid."));
+                Error.ExternalFailure("pipeline.invalid_decomposition", "Żaden z wygenerowanych atomów myśli nie był poprawny."));
         }
 
         return Result<IReadOnlyList<DecomposedAtomDraft>>.Success(drafts);
@@ -69,7 +69,7 @@ public sealed class AtomDecompositionStep
         DecomposedAtomDto dto,
         DateTimeOffset now)
     {
-        string title = string.IsNullOrWhiteSpace(dto.Title) ? "Untitled thought" : dto.Title.Trim();
+        string title = string.IsNullOrWhiteSpace(dto.Title) ? "Notatka bez tytułu" : dto.Title.Trim();
         string content = string.IsNullOrWhiteSpace(dto.Content) ? title : dto.Content.Trim();
 
         AtomKind kind = ParseEnum(dto.Kind, AtomKind.Task);

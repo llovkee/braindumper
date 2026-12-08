@@ -76,9 +76,9 @@ public sealed class DumpIngestionAndPipelineTests
         Assert.NotNull(processed);
         Assert.Equal(DumpStatus.Processed, processed.Status);
         Assert.Equal(3, processed.Atoms.Count);
-        Assert.Contains(processed.Atoms, a => a.Kind == AtomKind.Task);
-        Assert.Contains(processed.Atoms, a => a.Kind == AtomKind.Knowledge);
-        Assert.Contains(processed.Atoms, a => a.Kind == AtomKind.Reflection);
+        Assert.Contains(processed.Atoms, a => a.Kind == AtomKind.Task && a.VaultRelativePath!.StartsWith("zadania/", StringComparison.Ordinal));
+        Assert.Contains(processed.Atoms, a => a.Kind == AtomKind.Knowledge && a.VaultRelativePath!.StartsWith("wiedza/", StringComparison.Ordinal));
+        Assert.Contains(processed.Atoms, a => a.Kind == AtomKind.Reflection && a.VaultRelativePath!.StartsWith("dziennik/", StringComparison.Ordinal));
 
         foreach (DumpAtomSummaryDto atom in processed.Atoms)
         {

@@ -1,6 +1,6 @@
 using Braindumper.Application.Abstractions;
 using Braindumper.Application.Options;
-using Braindumper.Domain.Adaptation;
+using Braindumper.Application.Pipeline;
 using Braindumper.Domain.Common;
 using Braindumper.Domain.Thoughts;
 using Braindumper.Infrastructure.Vault;
@@ -87,16 +87,16 @@ public sealed class SandboxVaultFileSystemTests : IDisposable
     [Fact]
     public async Task WriteNoteAtomicAsync_ShouldDetectSha256ConflictAfterManualEdit()
     {
-        Result<VaultNote> initial = await _vault.WriteNoteAtomicAsync("tasks/faktura.md", "# Faktura\nWersja 1");
+        Result<VaultNote> initial = await _vault.WriteNoteAtomicAsync("zadania/faktura.md", "# Faktura\nWersja 1");
         Assert.True(initial.IsSuccess);
         string staleHash = initial.Value.ContentHash;
 
         // Simulate manual edit in Obsidian outside SandboxVaultFileSystem
-        string fullPath = Path.Combine(_vaultRoot, "tasks", "faktura.md");
+        string fullPath = Path.Combine(_vaultRoot, "zadania", "faktura.md");
         await File.WriteAllTextAsync(fullPath, "# Faktura\nReczna notatka uzytkownika");
 
         Result<VaultNote> conflictingWrite = await _vault.WriteNoteAtomicAsync(
-            "tasks/faktura.md",
+            "zadania/faktura.md",
             "# Faktura\nProba nadpisania",
             expectedExistingHash: staleHash);
 
@@ -104,12 +104,12 @@ public sealed class SandboxVaultFileSystemTests : IDisposable
         Assert.Equal(ErrorType.Conflict, conflictingWrite.Error.Type);
         Assert.Equal("vault.hash_mismatch", conflictingWrite.Error.Code);
 
-        Result<VaultNote> current = await _vault.ReadNoteAsync("tasks/faktura.md");
+        Result<VaultNote> current = await _vault.ReadNoteAsync("zadania/faktura.md");
         Assert.True(current.IsSuccess);
         Assert.Contains("Reczna notatka uzytkownika", current.Value.Content, StringComparison.Ordinal);
 
         Result<VaultNote> validWrite = await _vault.WriteNoteAtomicAsync(
-            "tasks/faktura.md",
+            "zadania/faktura.md",
             "# Faktura\nZaktualizowane bezpiecznie",
             expectedExistingHash: current.Value.ContentHash);
 
@@ -167,7 +167,7 @@ public sealed class SandboxVaultFileSystemTests : IDisposable
     }
 
     [Fact]
-    public void VaultMarkdownFormatter_ShouldEmitYamlFrontmatterAnchorMetadataAndWikilinks()
+    public void VaultAtomFormatter_ShouldEmitYamlFrontmatterAnchorMetadataAndWikilinks()
     {
         CognitiveMetadata metadata = CognitiveMetadata.Create(
             emotionalValence: -0.6,
@@ -176,41 +176,61 @@ public sealed class SandboxVaultFileSystemTests : IDisposable
             requiredEnergy: EnergyLevel.Low,
             urgency: UrgencyLevel.Soon,
             dueAt: Now.AddDays(2),
-            microStep: "Otworz aplikacje banku",
-            mnemonicCue: "Prad co miesiac 10-tego").Value;
+            microStep: "Otwórz aplikację banku",
+            mnemonicCue: "Prąd co miesiąc 10-tego").Value;
 
         ThoughtAtom atom = ThoughtAtom.Create(
             sourceDumpId: Guid.NewGuid(),
             kind: AtomKind.Task,
-            title: "Zaplacic fakture: prad",
-            normalizedContent: "Przelew za energie elektryczna przed terminem.",
+            title: "Zapłacić fakturę: prąd",
+            normalizedContent: "Przelew za energię elektryczną przed terminem.",
             metadata: metadata,
             createdAt: Now,
             tags: ["finanse", "dom"]).Value;
 
-        VaultMarkdownFormatter formatter = new();
-        string markdown = formatter.FormatAtomNote(atom, ["Budzet domowy", "Rachunki|2026"]);
+        string markdown = VaultAtomFormatter.FormatStandaloneNote(atom, ["Budżet domowy", "Rachunki|2026"]);
 
         Assert.StartsWith("---\n", markdown, StringComparison.Ordinal);
         Assert.Contains("emotional_valence: -0.6", markdown, StringComparison.Ordinal);
         Assert.Contains("arousal: 0.75", markdown, StringComparison.Ordinal);
         Assert.Contains("activation_friction: high", markdown, StringComparison.Ordinal);
         Assert.Contains($"<!-- atom:{atom.Id:D} -->", markdown, StringComparison.Ordinal);
-        Assert.Contains("# Zaplacic fakture: prad", markdown, StringComparison.Ordinal);
-        Assert.Contains("Otworz aplikacje banku", markdown, StringComparison.Ordinal);
-        Assert.Contains("[[Budzet domowy]]", markdown, StringComparison.Ordinal);
+        Assert.Contains("# Zapłacić fakturę: prąd", markdown, StringComparison.Ordinal);
+        Assert.Contains("> **Mikrokrok:** Otwórz aplikację banku", markdown, StringComparison.Ordinal);
+        Assert.Contains("> **Skojarzenie:** Prąd co miesiąc 10-tego", markdown, StringComparison.Ordinal);
+        Assert.Contains("## Powiązania", markdown, StringComparison.Ordinal);
+        Assert.Contains("[[Budżet domowy]]", markdown, StringComparison.Ordinal);
         Assert.Contains("[[Rachunki-2026]]", markdown, StringComparison.Ordinal);
+    }
 
-        AdaptationRule rule = AdaptationRule.Create(
-            "Low Energy Mode",
-            "When user feels overwhelmed",
-            "Limit suggestions to 1 micro-step.",
-            Now,
-            approvedAt: Now).Value;
+    [Fact]
+    public void VaultAtomFormatter_ResolveRelativePath_ShouldTransliteratePolishDiacriticsAndUsePolishFolders()
+    {
+        ThoughtAtom taskAtom = ThoughtAtom.Create(
+            sourceDumpId: Guid.NewGuid(),
+            kind: AtomKind.Task,
+            title: "Zapłata rachunku za prąd",
+            normalizedContent: "Opłacić rachunek za energię elektryczną.",
+            metadata: CognitiveMetadata.Neutral,
+            createdAt: Now).Value;
 
-        string ruleMarkdown = formatter.FormatAdaptationRule(rule);
-        Assert.Contains("name: Low Energy Mode", ruleMarkdown, StringComparison.Ordinal);
-        Assert.Contains("## Trigger", ruleMarkdown, StringComparison.Ordinal);
-        Assert.Contains("## Instructions", ruleMarkdown, StringComparison.Ordinal);
+        string taskPath = VaultAtomFormatter.ResolveRelativePath(taskAtom);
+        string shortId = taskAtom.Id.ToString("N")[..8];
+
+        Assert.Equal($"zadania/zaplata-rachunku-za-prad-{shortId}.md", taskPath);
+
+        ThoughtAtom reflectionAtom = ThoughtAtom.Create(
+            sourceDumpId: Guid.NewGuid(),
+            kind: AtomKind.Reflection,
+            title: "Żółć i gęślą jaźń",
+            normalizedContent: "Krótka obserwacja z dnia.",
+            metadata: CognitiveMetadata.Neutral,
+            createdAt: Now).Value;
+
+        string journalPath = VaultAtomFormatter.ResolveRelativePath(reflectionAtom);
+        Assert.Equal("dziennik/2026-12-08.md", journalPath);
+
+        string journalSection = VaultAtomFormatter.FormatJournalSection(reflectionAtom);
+        Assert.Contains("## 12:00 UTC - Żółć i gęślą jaźń", journalSection, StringComparison.Ordinal);
     }
 }

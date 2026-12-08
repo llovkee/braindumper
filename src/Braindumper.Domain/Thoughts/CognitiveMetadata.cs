@@ -89,13 +89,13 @@ public sealed record CognitiveMetadata
         if (double.IsNaN(emotionalValence) || double.IsInfinity(emotionalValence) || emotionalValence is < -1.0 or > 1.0)
         {
             return Result<CognitiveMetadata>.Failure(
-                Error.Validation("cognitive_metadata.invalid_valence", "EmotionalValence must be between -1.0 and 1.0."));
+                Error.Validation("cognitive_metadata.invalid_valence", "Walencja emocjonalna musi mieścić się w zakresie -1.0 do 1.0."));
         }
 
         if (double.IsNaN(arousal) || double.IsInfinity(arousal) || arousal is < 0.0 or > 1.0)
         {
             return Result<CognitiveMetadata>.Failure(
-                Error.Validation("cognitive_metadata.invalid_arousal", "Arousal must be between 0.0 and 1.0."));
+                Error.Validation("cognitive_metadata.invalid_arousal", "Poziom pobudzenia musi mieścić się w zakresie 0.0-1.0."));
         }
 
         string? normalizedMicroStep = NormalizeOptionalText(microStep);

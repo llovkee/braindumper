@@ -106,7 +106,7 @@ public sealed class RuleManagementServiceTests
 
         await harness.Vault.Received(3).WriteSystemRuleExportAsync(
             Arg.Is<string>(f => f.StartsWith("morning-tone-", StringComparison.Ordinal) && f.EndsWith(".md", StringComparison.Ordinal)),
-            Arg.Is<string>(md => md.Contains("## Instructions", StringComparison.Ordinal)),
+            Arg.Is<string>(md => md.Contains("## Wyzwalacz", StringComparison.Ordinal) && md.Contains("## Instrukcje", StringComparison.Ordinal)),
             Arg.Any<CancellationToken>());
         await harness.ProfileRepository.Received(1).AppendEventAsync(
             Arg.Is<BehavioralEvent>(e => e.EventType == BehavioralEventType.RuleRolledBack),

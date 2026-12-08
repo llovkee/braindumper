@@ -126,7 +126,7 @@ public sealed class CalendarActionPlugin : IActionPlugin
         if (string.IsNullOrWhiteSpace(_vaultOptions.RootPath))
         {
             return Result<string>.Failure(
-                Error.Validation("calendar.vault_root_missing", "Vault RootPath must be configured for calendar exports."));
+                Error.Validation("calendar.vault_root_missing", "Ścieżka główna Vault (RootPath) musi być skonfigurowana dla eksportu kalendarza."));
         }
 
         string subDirectory = string.IsNullOrWhiteSpace(_calendarOptions.IcsOutputSubdirectory)
@@ -144,7 +144,7 @@ public sealed class CalendarActionPlugin : IActionPlugin
             && !targetDir.StartsWith(rootWithSeparator, StringComparison.Ordinal))
         {
             return Result<string>.Failure(
-                Error.Forbidden("calendar.path_traversal", "Calendar export subdirectory escapes the vault root."));
+                Error.Forbidden("calendar.path_traversal", "Katalog eksportu kalendarza wychodzi poza katalog główny Vault."));
         }
 
         return Result<string>.Success(targetDir);
@@ -164,8 +164,8 @@ public sealed class CalendarActionPlugin : IActionPlugin
         });
 
         string summary = calDavUrl is not null
-            ? $"Created calendar event '{spec.Summary}' (.ics saved and synced via CalDAV)."
-            : $"Created calendar event '{spec.Summary}' (.ics saved to {Path.GetFileName(filePath)}).";
+            ? $"Utworzono wydarzenie kalendarza '{spec.Summary}' (zapisano .ics i zsynchronizowano przez CalDAV)."
+            : $"Utworzono wydarzenie kalendarza '{spec.Summary}' (zapisano .ics w {Path.GetFileName(filePath)}).";
 
         return Result<ActionExecutionResult>.Success(new ActionExecutionResult(true, summary, outputJson));
     }
@@ -175,7 +175,7 @@ public sealed class CalendarActionPlugin : IActionPlugin
         if (proposal.ActionType != ActionType.CreateCalendarEvent)
         {
             return Result<CalendarEventPayload>.Failure(
-                Error.Validation("calendar.wrong_action_type", $"Expected CreateCalendarEvent but got {proposal.ActionType}."));
+                Error.Validation("calendar.wrong_action_type", $"Oczekiwano CreateCalendarEvent, otrzymano {proposal.ActionType}."));
         }
 
         CalendarEventPayload? payload;
@@ -186,32 +186,32 @@ public sealed class CalendarActionPlugin : IActionPlugin
         catch (JsonException ex)
         {
             return Result<CalendarEventPayload>.Failure(
-                Error.Validation("calendar.invalid_json", $"Calendar payload is invalid JSON: {ex.Message}"));
+                Error.Validation("calendar.invalid_json", $"Nieprawidłowy JSON ładunku kalendarza: {ex.Message}"));
         }
 
         if (payload is null || string.IsNullOrWhiteSpace(payload.Title))
         {
             return Result<CalendarEventPayload>.Failure(
-                Error.Validation("calendar.missing_title", "Calendar event requires a non-empty title."));
+                Error.Validation("calendar.missing_title", "Wydarzenie kalendarza wymaga niepustego tytułu."));
         }
 
         if (payload.StartUtc == default)
         {
             return Result<CalendarEventPayload>.Failure(
-                Error.Validation("calendar.missing_start", "Calendar event requires a valid startUtc timestamp."));
+                Error.Validation("calendar.missing_start", "Wydarzenie kalendarza wymaga poprawnej daty startUtc."));
         }
 
         if (payload.EndUtc.HasValue && payload.EndUtc.Value <= payload.StartUtc)
         {
             return Result<CalendarEventPayload>.Failure(
-                Error.Validation("calendar.invalid_range", "Calendar event endUtc must be after startUtc."));
+                Error.Validation("calendar.invalid_range", "Data końcowa endUtc musi być późniejsza niż startUtc."));
         }
 
         if (payload.DurationMinutes.HasValue
             && (payload.DurationMinutes.Value <= 0 || payload.DurationMinutes.Value > MaxDurationMinutes))
         {
             return Result<CalendarEventPayload>.Failure(
-                Error.Validation("calendar.invalid_duration", $"Calendar event durationMinutes must be between 1 and {MaxDurationMinutes}."));
+                Error.Validation("calendar.invalid_duration", $"Czas trwania wydarzenia musi mieścić się w zakresie 1-{MaxDurationMinutes} min."));
         }
 
         return Result<CalendarEventPayload>.Success(payload);

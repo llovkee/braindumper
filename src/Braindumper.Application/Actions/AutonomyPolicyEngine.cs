@@ -120,7 +120,7 @@ public sealed class AutonomyPolicyEngine : IAutonomyPolicyEngine
         {
             return Result<AutonomyPolicy>.Failure(Error.Forbidden(
                 "autonomy.meta_rule_requires_approval",
-                "Adaptation rule changes always require explicit user approval and cannot execute automatically."));
+                "Zmiany reguł adaptacyjnych zawsze wymagają zatwierdzenia użytkownika i nie mogą być wykonywane automatycznie."));
         }
 
         DateTimeOffset now = _clock.UtcNow;

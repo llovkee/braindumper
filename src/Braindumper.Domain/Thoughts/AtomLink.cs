@@ -43,19 +43,19 @@ public sealed record AtomLink
         if (sourceAtomId == Guid.Empty || targetAtomId == Guid.Empty)
         {
             return Result<AtomLink>.Failure(
-                Error.Validation("atom_link.empty_id", "Source and target atom IDs must not be empty."));
+                Error.Validation("atom_link.empty_id", "Identyfikatory atomu źródłowego i docelowego nie mogą być puste."));
         }
 
         if (sourceAtomId == targetAtomId)
         {
             return Result<AtomLink>.Failure(
-                Error.Validation("atom_link.self_link", "An atom cannot link to itself."));
+                Error.Validation("atom_link.self_link", "Atom nie może wskazywać sam na siebie."));
         }
 
         if (double.IsNaN(confidence) || double.IsInfinity(confidence) || confidence is < 0.0 or > 1.0)
         {
             return Result<AtomLink>.Failure(
-                Error.Validation("atom_link.invalid_confidence", "Link confidence must be between 0.0 and 1.0."));
+                Error.Validation("atom_link.invalid_confidence", "Pewność powiązania musi mieścić się w zakresie 0.0-1.0."));
         }
 
         return Result<AtomLink>.Success(

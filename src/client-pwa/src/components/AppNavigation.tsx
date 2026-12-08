@@ -1,4 +1,4 @@
-export type AppTab = 'capture' | 'surface' | 'actions' | 'profile';
+export type AppTab = 'capture' | 'surface' | 'actions' | 'workspace';
 
 export interface AppNavigationProps {
   activeTab: AppTab;
@@ -11,7 +11,7 @@ const TABS: readonly { id: AppTab; label: string }[] = [
   { id: 'capture', label: 'Zrzut' },
   { id: 'surface', label: 'Teraz' },
   { id: 'actions', label: 'Akcje' },
-  { id: 'profile', label: 'Profil' },
+  { id: 'workspace', label: 'Baza' },
 ];
 
 export function AppNavigation({
@@ -23,7 +23,7 @@ export function AppNavigation({
   const navClass = variant === 'desktop' ? 'desktop-nav' : 'mobile-nav';
 
   return (
-    <nav className={navClass} aria-label="Nawigacja główna">
+    <nav className={navClass} aria-label="Nawigacja">
       {TABS.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
@@ -36,7 +36,7 @@ export function AppNavigation({
           >
             <span>{tab.label}</span>
             {tab.id === 'actions' && pendingActionsCount > 0 ? (
-              <span className="nav-badge" aria-label={`Oczekujące akcje: ${pendingActionsCount}`}>
+              <span className="nav-badge" aria-label={`Oczekujące: ${pendingActionsCount}`}>
                 {pendingActionsCount}
               </span>
             ) : null}

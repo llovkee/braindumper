@@ -27,7 +27,7 @@ public sealed class ProfileSynthesisServiceTests
 
         BehavioralTrait dismissedEvening = BehavioralTrait.Create(
             ProfileSynthesisService.EveningEnergyPatternKey,
-            "Low evening energy",
+            "Niska aktywność po 18:00",
             0.7,
             "Dismissed by user",
             FixedNow.AddDays(-3),
@@ -147,7 +147,7 @@ public sealed class ProfileSynthesisServiceTests
         Assert.True(result.IsSuccess);
         Assert.Equal(2, result.Value.TraitsUpdated);
         Assert.Equal("09:00-12:00", savedByKey[ProfileSynthesisService.PeakFocusHoursKey].Value);
-        Assert.Contains("Low evening energy", savedByKey[ProfileSynthesisService.EveningEnergyPatternKey].Value, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Niska aktywność po 18:00", savedByKey[ProfileSynthesisService.EveningEnergyPatternKey].Value);
     }
 
     [Fact]

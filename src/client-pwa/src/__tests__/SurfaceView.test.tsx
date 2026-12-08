@@ -5,14 +5,14 @@ import type { ApiClient } from '../services/apiClient';
 import type { AtomActionResponse, SurfacedItemDto, SurfaceResponse } from '../types/api';
 import { SurfaceView } from '../views/SurfaceView';
 
-function buildFocusItem(id: string, title: string, microStep: string): SurfacedItemDto {
+function buildFocusItem(id: string, title: string, microStep: string | null): SurfacedItemDto {
   return {
     atom: {
       id,
       sourceDumpId: 'dump-1',
       kind: 'Task',
       title,
-      normalizedContent: `Pełny długi opis zadania ${title}, który nie powinien przytłaczać.`,
+      normalizedContent: `Pełna treść zadania ${title}.`,
       tags: ['dom'],
       metadata: {
         emotionalValence: -0.6,
@@ -38,7 +38,7 @@ function buildFocusItem(id: string, title: string, microStep: string): SurfacedI
       updatedAt: '2026-12-08T10:00:00Z',
     },
     score: 0.92,
-    reason: 'Niski próg wejścia dla stanu przeciążenia',
+    reason: 'Niski próg',
     showMicroStepOnly: true,
     suggestGuiltFreeRelease: true,
   };
@@ -120,64 +120,78 @@ function createMockApi(surfaceByEnergy: (energy?: string) => SurfaceResponse): A
 }
 
 describe('SurfaceView', () => {
-  it('shows protective banner and at most 2 microsteps in Overwhelmed mode without punitive red elements', async () => {
+  it('limits to 2 microsteps in Overwhelmed mode with progressive disclosure and zero lecturing banners', async () => {
     const api = createMockApi(() => createSurfaceResponse('Overwhelmed'));
 
     const { container } = render(<SurfaceView api={api} />);
 
     await waitFor(() => {
-      expect(screen.getByText(/tryb ochrony poznawczej/i)).toBeInTheDocument();
+      expect(screen.getByText('Opłacić fakturę za prąd')).toBeInTheDocument();
     });
 
     // At most 2 cards rendered in Overwhelmed mode even if backend returned 3
-    expect(screen.getByText('Opłacić fakturę za prąd')).toBeInTheDocument();
     expect(screen.getByText('Kupić mleko')).toBeInTheDocument();
     expect(screen.queryByText('Posprzątać biurko')).not.toBeInTheDocument();
 
-    // Microstep shown, full overwhelming description hidden
+    // Microstep visible, full content collapsed in <details>
     expect(
       screen.getByText('Otwórz aplikację banku i wyszukaj odbiorcę.'),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByText(/pełny długi opis zadania opłacić fakturę/i),
-    ).not.toBeInTheDocument();
+    const detailsElements = container.querySelectorAll('details');
+    expect(detailsElements).toHaveLength(2);
+    expect(detailsElements[0]).not.toHaveAttribute('open');
+    expect(screen.getAllByText('Treść')).toHaveLength(2);
+    expect(screen.getAllByText('Odłożono 3x')).toHaveLength(2);
 
-    // Zero punitive copy or red/danger/streak/overdue markers
+    // Action buttons are single-word labels
+    expect(screen.getAllByRole('button', { name: 'Zrobione' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Odłóż' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Archiwizuj' })).toHaveLength(2);
+
+    // Zero psychological lectures or punitive markers
     const fullText = container.textContent?.toLowerCase() ?? '';
+    expect(fullText).not.toContain('tryb ochrony poznawczej');
+    expect(fullText).not.toContain('to zadanie wracało');
+    expect(fullText).not.toContain('bez poczucia winy');
+    expect(fullText).not.toContain('dlaczego teraz');
     expect(fullText).not.toContain('zaległ');
-    expect(fullText).not.toContain('seria dni');
     expect(fullText).not.toContain('streak');
-    expect(container.querySelector('[class*="danger"], [class*="overdue"], [class*="red"]')).toBeNull();
   });
 
-  it('supports gentle task actions and SM-2 spaced repetition review in Medium energy mode', async () => {
+  it('supports task actions and telegraphic SM-2 review flow in Medium mode', async () => {
     const user = userEvent.setup();
     const api = createMockApi(() => createSurfaceResponse('Medium'));
 
-    render(<SurfaceView api={api} />);
+    const { container } = render(<SurfaceView api={api} />);
 
     await waitFor(() => {
       expect(screen.getByText('Przychód a dochód')).toBeInTheDocument();
     });
 
-    // Complete first task
+    expect(screen.getByText('Powtórki (1)')).toBeInTheDocument();
+    expect(screen.getByText('3d')).toBeInTheDocument();
+    expect(container.textContent?.toLowerCase()).not.toContain('spróbuj najpierw');
+
     const doneButtons = screen.getAllByRole('button', { name: 'Zrobione' });
     await user.click(doneButtons[0]!);
     expect(api.completeAtom).toHaveBeenCalledWith('atom-1');
+    expect(screen.getByRole('status')).toHaveTextContent('Ukończono');
 
-    // Reveal mnemonic and rate SM-2 quality 4
-    await user.click(screen.getByRole('button', { name: /pokaż mnemotechnikę/i }));
-    expect(
-      screen.getByText(/PRZYchód PRZYchodzi cały/i),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pokaż' }));
+    expect(screen.getByText('Skojarzenie')).toBeInTheDocument();
+    expect(screen.getByText(/PRZYchód PRZYchodzi cały/i)).toBeInTheDocument();
+    expect(container.textContent?.toLowerCase()).not.toContain('jak łatwo było');
 
-    await user.click(screen.getByRole('button', { name: /4 · dobrze/i }));
+    await user.click(screen.getByRole('button', { name: '4 · Dobrze' }));
     expect(api.reviewAtom).toHaveBeenCalledWith('rev-1', { quality: 4 });
+    expect(screen.getByRole('status')).toHaveTextContent('Zapisano ocenę');
   });
 
-  it('fetches surface only once on mount and follows backend Overwhelmed transition on refreshToken', async () => {
+  it('fetches surface once on mount and follows backend Overwhelmed transition on refreshToken', async () => {
     let backendEnergy: SurfaceResponse['effectiveEnergy'] = 'Medium';
-    const api = createMockApi((energy) => createSurfaceResponse((energy as SurfaceResponse['effectiveEnergy']) ?? backendEnergy));
+    const api = createMockApi((energy) =>
+      createSurfaceResponse((energy as SurfaceResponse['effectiveEnergy']) ?? backendEnergy),
+    );
 
     const { rerender } = render(<SurfaceView api={api} refreshToken={0} />);
 
@@ -187,21 +201,20 @@ describe('SurfaceView', () => {
 
     expect(api.getSurface).toHaveBeenCalledTimes(1);
     expect(api.getSurface).toHaveBeenLastCalledWith(undefined);
-    expect(screen.queryByText(/tryb ochrony poznawczej/i)).not.toBeInTheDocument();
 
     backendEnergy = 'Overwhelmed';
     rerender(<SurfaceView api={api} refreshToken={1} />);
 
     await waitFor(() => {
-      expect(screen.getByText(/tryb ochrony poznawczej/i)).toBeInTheDocument();
+      expect(screen.queryByText('Posprzątać biurko')).not.toBeInTheDocument();
     });
 
     expect(api.getSurface).toHaveBeenCalledTimes(2);
     expect(api.getSurface).toHaveBeenLastCalledWith(undefined);
-    expect(screen.queryByText('Posprzątać biurko')).not.toBeInTheDocument();
+    expect(screen.queryByText(/tryb ochrony poznawczej/i)).not.toBeInTheDocument();
   });
 
-  it('allows manual energy override and returning to automatic backend tracking', async () => {
+  it('allows manual energy override and returning to Auto mode', async () => {
     const user = userEvent.setup();
     const api = createMockApi((energy) =>
       createSurfaceResponse((energy as SurfaceResponse['effectiveEnergy']) ?? 'Medium'),
@@ -213,12 +226,14 @@ describe('SurfaceView', () => {
       expect(api.getSurface).toHaveBeenCalledTimes(1);
     });
 
+    expect(screen.queryByRole('button', { name: 'Auto' })).not.toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: /niska/i }));
     await waitFor(() => {
       expect(api.getSurface).toHaveBeenLastCalledWith('Low');
     });
 
-    await user.click(screen.getByRole('button', { name: /wróć do trybu automatycznego/i }));
+    await user.click(screen.getByRole('button', { name: 'Auto' }));
     await waitFor(() => {
       expect(api.getSurface).toHaveBeenLastCalledWith(undefined);
     });

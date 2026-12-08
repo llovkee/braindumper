@@ -111,7 +111,7 @@ public sealed class AtomEnrichmentStep
         builder.AppendLine(string.IsNullOrWhiteSpace(observations) ? fallbackContent : observations.Trim());
         builder.AppendLine();
         builder.AppendLine("### Emocje");
-        builder.AppendLine(string.IsNullOrWhiteSpace(emotions) ? "Zanotowane bez oceniania." : emotions.Trim());
+        builder.AppendLine(string.IsNullOrWhiteSpace(emotions) ? "Brak uwag." : emotions.Trim());
         return builder.ToString().TrimEnd();
     }
 
@@ -129,7 +129,7 @@ public sealed class AtomEnrichmentStep
             bool requiresMicroStep = metadata.ActivationFriction == ActivationFriction.High || draft.HasUnclearGoal;
             if (requiresMicroStep && string.IsNullOrWhiteSpace(microStep))
             {
-                microStep = $"Poświęć 2 minuty na otwarcie potrzebnego pliku i zapisanie pierwszego kroku dla: {resolvedTitle}.";
+                microStep = $"Zapisz pierwszy krok: {resolvedTitle}.";
             }
 
             if (!string.IsNullOrWhiteSpace(microStep))
@@ -140,7 +140,7 @@ public sealed class AtomEnrichmentStep
         else if (atom.Kind == AtomKind.Knowledge)
         {
             string? mnemonicCue = FirstNonEmpty(response?.MnemonicCue, metadata.MnemonicCue)
-                ?? $"Skojarz '{resolvedTitle}' z jednym konkretnym przykładem z własnej praktyki.";
+                ?? $"Przykład praktyczny: {resolvedTitle}.";
             metadata = metadata.WithMnemonicCue(mnemonicCue);
         }
         else if (!string.IsNullOrWhiteSpace(response?.MicroStep))

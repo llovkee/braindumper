@@ -11,7 +11,7 @@ public sealed class SqliteThoughtAtomRepository : IThoughtAtomRepository
     private const int SqliteConstraintErrorCode = 19;
 
     private readonly SqliteConnectionFactory _connectionFactory;
-    private readonly AtomLinkAndEmbeddingStore _linkAndEmbeddingStore;
+    private readonly SqliteAtomGraphStore _graphStore;
 
     public SqliteThoughtAtomRepository(
         SqliteConnectionFactory connectionFactory,
@@ -19,7 +19,7 @@ public sealed class SqliteThoughtAtomRepository : IThoughtAtomRepository
     {
         ArgumentNullException.ThrowIfNull(connectionFactory);
         _connectionFactory = connectionFactory;
-        _linkAndEmbeddingStore = new AtomLinkAndEmbeddingStore(connectionFactory, clock);
+        _graphStore = new SqliteAtomGraphStore(connectionFactory, clock);
     }
 
     public async Task<Result> UpsertAsync(ThoughtAtom atom, CancellationToken cancellationToken = default)
@@ -180,21 +180,21 @@ public sealed class SqliteThoughtAtomRepository : IThoughtAtomRepository
     public Task<Result> AddLinksAsync(IReadOnlyList<AtomLink> links, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(links);
-        return _linkAndEmbeddingStore.AddLinksAsync(links, cancellationToken);
+        return _graphStore.AddLinksAsync(links, cancellationToken);
     }
 
     public Task<IReadOnlyList<AtomLink>> GetLinksForAtomAsync(Guid atomId, CancellationToken cancellationToken = default) =>
-        _linkAndEmbeddingStore.GetLinksForAtomAsync(atomId, cancellationToken);
+        _graphStore.GetLinksForAtomAsync(atomId, cancellationToken);
 
     public Task<IReadOnlyList<AtomLink>> GetAllLinksAsync(int limit = 500, CancellationToken cancellationToken = default) =>
-        _linkAndEmbeddingStore.GetAllLinksAsync(limit, cancellationToken);
+        _graphStore.GetAllLinksAsync(limit, cancellationToken);
 
     public Task<Result> UpsertEmbeddingAsync(
         Guid atomId,
         float[] embedding,
         string modelName,
         CancellationToken cancellationToken = default) =>
-        _linkAndEmbeddingStore.UpsertEmbeddingAsync(atomId, embedding, modelName, cancellationToken);
+        _graphStore.UpsertEmbeddingAsync(atomId, embedding, modelName, cancellationToken);
 
     private static async Task<IReadOnlyList<ThoughtAtom>> ReadAtomListAsync(
         SqliteCommand command,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import type { NoticeTone } from '../components/NoticeBar';
 import type { RecentCaptureItem } from '../components/RecentCapturesPanel';
-import type { StatusTone } from '../components/StatusBanner';
 import { ApiError, type ApiClient } from '../services/apiClient';
 import {
   generateClientDumpId,
@@ -10,7 +10,7 @@ import {
 import type { EnergyLevel } from '../types/api';
 
 export interface FeedbackState {
-  tone: StatusTone;
+  tone: NoticeTone;
   message: string;
 }
 
@@ -34,7 +34,7 @@ function shouldFallbackToQueue(error: unknown): boolean {
 }
 
 function formatPreview(content: string): string {
-  return content.length > 90 ? `${content.slice(0, 90)}…` : content;
+  return content.length > 90 ? `${content.slice(0, 90)}...` : content;
 }
 
 function createDumpDraft(rawContent: string, energy: EnergyLevel | null): DumpDraft {
@@ -72,8 +72,8 @@ export function useDumpSubmission({
     try {
       const created = await api.createDump(draft);
       setFeedback({
-        tone: 'calm',
-        message: 'Zapisano. Możesz spokojnie odłożyć to z głowy.',
+        tone: 'ok',
+        message: 'Zapisano',
       });
       onCaptured?.({
         dumpId: created.dumpId,
@@ -85,13 +85,13 @@ export function useDumpSubmission({
     } catch (error) {
       if (shouldFallbackToQueue(error)) {
         return enqueueLocally(draft, {
-          tone: 'warm',
-          message: 'Serwer chwilowo niedostępny — myśl zapisano bezpiecznie w kolejce offline.',
+          tone: 'warn',
+          message: 'Zapisano offline',
         });
       }
       setFeedback({
-        tone: 'warm',
-        message: error instanceof Error ? error.message : 'Nie udało się zapisać myśli.',
+        tone: 'warn',
+        message: error instanceof Error ? error.message : 'Błąd zapisu',
       });
       return false;
     }
@@ -109,7 +109,7 @@ export function useDumpSubmission({
       if (!isOnline) {
         return await enqueueLocally(draft, {
           tone: 'neutral',
-          message: 'Zapisano lokalnie offline. Wyśle się automatycznie po odzyskaniu sieci.',
+          message: 'Zapisano offline',
         });
       }
       return await submitOnline(draft);
@@ -128,8 +128,8 @@ export function useDumpSubmission({
       const totalSynced = result.syncedCount + result.duplicateCount;
       if (totalSynced > 0) {
         setFeedback({
-          tone: 'calm',
-          message: `Zsynchronizowano zrzuty z kolejki offline (${totalSynced}).`,
+          tone: 'ok',
+          message: `Zsynchronizowano (${totalSynced})`,
         });
       }
     } finally {

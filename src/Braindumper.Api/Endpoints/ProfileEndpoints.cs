@@ -45,8 +45,8 @@ internal static class ProfileEndpoints
         CancellationToken cancellationToken)
     {
         DateTimeOffset now = clock.UtcNow;
-        double overloadScore = request.OverloadScore ?? ProfileAuditHelper.ResolveDefaultOverload(request.EnergyLevel);
-        FocusMode focusMode = request.FocusMode ?? ProfileAuditHelper.ResolveDefaultFocusMode(request.EnergyLevel);
+        double overloadScore = request.OverloadScore ?? ProfileEventRecorder.ResolveDefaultOverload(request.EnergyLevel);
+        FocusMode focusMode = request.FocusMode ?? ProfileEventRecorder.ResolveDefaultFocusMode(request.EnergyLevel);
 
         Result<CognitiveStateSnapshot> created = CognitiveStateSnapshot.Create(
             request.EnergyLevel,
@@ -65,7 +65,7 @@ internal static class ProfileEndpoints
             return ApiResultMapper.ToProblem(saved.Error);
         }
 
-        await ProfileAuditHelper.RecordStateReportedAsync(profileRepository, eventPublisher, created.Value, now, cancellationToken);
+        await ProfileEventRecorder.RecordStateReportedAsync(profileRepository, eventPublisher, created.Value, now, cancellationToken);
         return Results.Ok(ApiContractMapper.ToCognitiveStateDto(created.Value));
     }
 
@@ -81,7 +81,7 @@ internal static class ProfileEndpoints
         if (trait is null)
         {
             return ApiResultMapper.ToProblem(
-                Error.NotFound("behavioral_trait.not_found", $"BehavioralTrait '{id}' was not found."));
+                Error.NotFound("behavioral_trait.not_found", $"Nie znaleziono cechy behawioralnej '{id}'."));
         }
 
         DateTimeOffset now = clock.UtcNow;
@@ -97,7 +97,7 @@ internal static class ProfileEndpoints
             return ApiResultMapper.ToProblem(saved.Error);
         }
 
-        await ProfileAuditHelper.RecordTraitOverriddenAsync(profileRepository, eventPublisher, trait, now, cancellationToken);
+        await ProfileEventRecorder.RecordTraitOverriddenAsync(profileRepository, eventPublisher, trait, now, cancellationToken);
         return Results.Ok(ApiContractMapper.ToBehavioralTraitDto(trait));
     }
 
@@ -135,7 +135,7 @@ internal static class ProfileEndpoints
         if (rule is null)
         {
             return ApiResultMapper.ToProblem(
-                Error.NotFound("adaptation_rule.not_found", $"AdaptationRule '{id}' was not found."));
+                Error.NotFound("adaptation_rule.not_found", $"Nie znaleziono reguły adaptacyjnej '{id}'."));
         }
 
         bool targetEnabled = request?.IsEnabled ?? request?.Enabled ?? !rule.IsEnabled;
@@ -161,7 +161,7 @@ internal static class ProfileEndpoints
         CancellationToken cancellationToken)
     {
         rule.SetEnabled(targetEnabled, now);
-        string changeSummary = targetEnabled ? "Enabled adaptation rule" : "Disabled adaptation rule";
+        string changeSummary = targetEnabled ? "Włączono regułę adaptacyjną" : "Wyłączono regułę adaptacyjną";
         Result<AdaptationRuleVersion> revision = rule.ApplyRevision(
             rule.Name,
             rule.TriggerDescription,
@@ -180,7 +180,7 @@ internal static class ProfileEndpoints
             return saveResult;
         }
 
-        await ProfileAuditHelper.PublishRuleToggledAsync(eventPublisher, rule, now, cancellationToken);
+        await ProfileEventRecorder.PublishRuleToggledAsync(eventPublisher, rule, now, cancellationToken);
         return Result.Success();
     }
 }

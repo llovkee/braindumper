@@ -1,6 +1,6 @@
 namespace Braindumper.Infrastructure.Persistence;
 
-internal static class SqliteSchemaAdaptationSql
+internal static class SqliteAdaptationSchema
 {
     public static IReadOnlyList<string> Statements { get; } =
     [

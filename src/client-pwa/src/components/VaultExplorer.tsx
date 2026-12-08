@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MarkdownPreview } from './MarkdownPreview';
-import { StatusBanner } from './StatusBanner';
+import { NoticeBar } from './NoticeBar';
 import type { ApiClient } from '../services/apiClient';
 import type {
   VaultGraphNodeDto,
@@ -8,7 +8,7 @@ import type {
   VaultNoteResponse,
   VaultSearchHitDto,
 } from '../types/api';
-import { formatCalmDateTime, LINK_TYPE_LABELS } from '../utils/labels';
+import { formatDateTime, LINK_TYPE_LABELS } from '../utils/labels';
 
 export interface VaultExplorerProps {
   api: ApiClient;
@@ -50,9 +50,7 @@ export function VaultExplorer({ api }: VaultExplorerProps) {
         setNote(loaded);
       } catch (error) {
         setNote(null);
-        setErrorMessage(
-          error instanceof Error ? error.message : 'Nie udało się otworzyć notatki z Vault.',
-        );
+        setErrorMessage(error instanceof Error ? error.message : 'Błąd otwierania');
       } finally {
         setIsLoadingNote(false);
       }
@@ -64,6 +62,7 @@ export function VaultExplorer({ api }: VaultExplorerProps) {
     event.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) {
+      setHits([]);
       return;
     }
     setIsSearching(true);
@@ -72,9 +71,7 @@ export function VaultExplorer({ api }: VaultExplorerProps) {
       const response = await api.searchVault(trimmed);
       setHits(response.hits);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Wyszukiwanie w Vault nie powiodło się.',
-      );
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd wyszukiwania');
     } finally {
       setIsSearching(false);
     }
@@ -125,22 +122,22 @@ export function VaultExplorer({ api }: VaultExplorerProps) {
         <input
           type="search"
           className="text-input"
-          style={{ flex: '1 1 220px' }}
-          aria-label="Szukaj w notatkach Vault"
-          placeholder="Szukaj w notatkach Markdown (FTS5 + semantyka)…"
+          style={{ flex: '1 1 200px' }}
+          aria-label="Szukaj"
+          placeholder="Szukaj..."
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <button type="submit" className="btn btn--primary" disabled={isSearching}>
-          {isSearching ? 'Szukanie…' : 'Szukaj'}
+        <button type="submit" className="btn btn--primary btn--sm" disabled={isSearching}>
+          {isSearching ? 'Szukam...' : 'Szukaj'}
         </button>
       </form>
 
-      {errorMessage ? <StatusBanner tone="warm" message={errorMessage} /> : null}
+      {errorMessage ? <NoticeBar tone="warn" message={errorMessage} /> : null}
 
       <div className="vault-layout">
-        <div className="card stack-sm">
-          <h3 className="sub-heading">{hits.length > 0 ? 'Wyniki wyszukiwania' : 'Notatki w Vault'}</h3>
+        <div className="panel stack-sm">
+          <h3 className="micro-text">{hits.length > 0 ? 'Wyniki' : 'Notatki'}</h3>
 
           {hits.map((hit) => (
             <button
@@ -154,16 +151,16 @@ export function VaultExplorer({ api }: VaultExplorerProps) {
                 hit.vaultRelativePath && void openNote(hit.vaultRelativePath, hit.atomId)
               }
             >
-              <strong>{hit.title}</strong>
+              <span>{hit.title}</span>
               <span className="micro-text">{hit.snippet}</span>
               {hit.vaultRelativePath ? (
-                <span className="micro-text">{hit.vaultRelativePath}</span>
+                <span className="mono-text">{hit.vaultRelativePath}</span>
               ) : null}
             </button>
           ))}
 
           {hits.length === 0 && browseNodes.length === 0 ? (
-            <p className="muted-text">Wpisz frazę, aby przeszukać notatki w Vault.</p>
+            <p className="muted-text">Brak notatek</p>
           ) : null}
 
           {browseNodes.slice(0, 15).map((node) => (
@@ -177,34 +174,30 @@ export function VaultExplorer({ api }: VaultExplorerProps) {
                 node.vaultRelativePath && void openNote(node.vaultRelativePath, node.atomId)
               }
             >
-              <strong>{node.title}</strong>
-              <span className="micro-text">{node.vaultRelativePath}</span>
+              <span>{node.title}</span>
+              <span className="mono-text">{node.vaultRelativePath}</span>
             </button>
           ))}
         </div>
 
-        <div className="card stack-md">
-          {isLoadingNote ? <p className="muted-text">Otwieranie notatki…</p> : null}
+        <div className="panel stack-md">
+          {isLoadingNote ? <p className="muted-text">Ładowanie...</p> : null}
 
-          {!isLoadingNote && !note ? (
-            <p className="muted-text">Wybierz notatkę z listy, aby zobaczyć podgląd Markdown i powiązania.</p>
-          ) : null}
+          {!isLoadingNote && !note ? <p className="muted-text">Wybierz notatkę</p> : null}
 
           {!isLoadingNote && note ? (
             <>
               <div className="row-between">
-                <strong>{note.relativePath}</strong>
-                <span className="micro-text">
-                  Zmieniono: {formatCalmDateTime(note.lastModifiedAt)}
-                </span>
+                <span className="mono-text">{note.relativePath}</span>
+                <span className="mono-text">{formatDateTime(note.lastModifiedAt)}</span>
               </div>
 
               <MarkdownPreview content={note.content} onOpenWikiLink={handleOpenWikiLink} />
 
               <div className="stack-sm">
-                <h4 className="sub-heading">Powiązania ({relatedLinks.length})</h4>
+                <h4 className="micro-text">Powiązania ({relatedLinks.length})</h4>
                 {relatedLinks.length === 0 ? (
-                  <p className="micro-text">Brak zarejestrowanych powiązań dla tej notatki.</p>
+                  <p className="micro-text">Brak powiązań</p>
                 ) : (
                   <div className="row-wrap">
                     {relatedLinks.map((link) => (

@@ -77,21 +77,21 @@ public sealed class LocalScriptPlugin : IActionPlugin
             ActionsLog.LocalScriptTimedOut(_logger, invocation.ScriptName, invocation.TimeoutSeconds);
             return Result<ActionExecutionResult>.Failure(Error.ExternalFailure(
                 "local_script.timeout",
-                $"Script '{invocation.ScriptName}' exceeded timeout of {invocation.TimeoutSeconds}s."));
+                $"Skrypt '{invocation.ScriptName}' przekroczył limit czasu {invocation.TimeoutSeconds}s."));
         }
 
         if (!runResult.Started)
         {
             return Result<ActionExecutionResult>.Failure(Error.ExternalFailure(
                 "local_script.start_failed",
-                $"Failed to start script '{invocation.ScriptName}': {runResult.StandardError}"));
+                $"Nie udało się uruchomić skryptu '{invocation.ScriptName}': {runResult.StandardError}"));
         }
 
         if (runResult.ExitCode != 0)
         {
             return Result<ActionExecutionResult>.Failure(Error.ExternalFailure(
                 "local_script.nonzero_exit",
-                $"Script '{invocation.ScriptName}' exited with code {runResult.ExitCode}: {runResult.StandardError}"));
+                $"Skrypt '{invocation.ScriptName}' zakończył się kodem {runResult.ExitCode}: {runResult.StandardError}"));
         }
 
         string outputJson = JsonSerializer.Serialize(new
@@ -104,7 +104,7 @@ public sealed class LocalScriptPlugin : IActionPlugin
 
         return Result<ActionExecutionResult>.Success(new ActionExecutionResult(
             true,
-            $"Local script '{invocation.ScriptName}' completed successfully.",
+            $"Wykonano skrypt '{invocation.ScriptName}'.",
             outputJson));
     }
 
@@ -115,13 +115,13 @@ public sealed class LocalScriptPlugin : IActionPlugin
         if (!_scriptOptions.Enabled)
         {
             return Result<ValidatedScriptInvocation>.Failure(
-                Error.Forbidden("local_script.disabled", "LocalScriptPlugin is disabled by configuration."));
+                Error.Forbidden("local_script.disabled", "Wtyczka lokalnych skryptów jest wyłączona w konfiguracji."));
         }
 
         if (proposal.ActionType != ActionType.RunLocalScript)
         {
             return Result<ValidatedScriptInvocation>.Failure(
-                Error.Validation("local_script.wrong_action_type", $"Expected RunLocalScript but got {proposal.ActionType}."));
+                Error.Validation("local_script.wrong_action_type", $"Oczekiwano RunLocalScript, otrzymano {proposal.ActionType}."));
         }
 
         Result<LocalScriptActionPayload> payloadResult = ParsePayload(proposal.PayloadJson);
@@ -173,7 +173,7 @@ public sealed class LocalScriptPlugin : IActionPlugin
         if (entry is null)
         {
             return Result<(ScriptManifestEntry, string)>.Failure(
-                Error.Forbidden("local_script.not_allowlisted", $"Script '{scriptName}' is not declared in manifest.json."));
+                Error.Forbidden("local_script.not_allowlisted", $"Skrypt '{scriptName}' nie znajduje się w pliku manifest.json."));
         }
 
         string scriptsDirectory = Path.GetDirectoryName(manifestPathResult.Value)!;
@@ -189,13 +189,13 @@ public sealed class LocalScriptPlugin : IActionPlugin
         if (!ScriptManifestValidator.IsWithinDirectory(resolvedScriptPath, scriptsDirectory))
         {
             return Result<ValidatedScriptInvocation>.Failure(
-                Error.Forbidden("local_script.path_traversal", $"Script path for '{entry.Name}' escapes the scripts directory."));
+                Error.Forbidden("local_script.path_traversal", $"Ścieżka skryptu '{entry.Name}' wychodzi poza katalog skryptów."));
         }
 
         if (!File.Exists(resolvedScriptPath))
         {
             return Result<ValidatedScriptInvocation>.Failure(
-                Error.NotFound("local_script.file_missing", $"Allowlisted script file does not exist for '{entry.Name}'."));
+                Error.NotFound("local_script.file_missing", $"Plik skryptu '{entry.Name}' nie istnieje."));
         }
 
         Result<IReadOnlyList<string>> argsResult = ScriptManifestValidator.BuildValidatedArguments(
@@ -229,7 +229,7 @@ public sealed class LocalScriptPlugin : IActionPlugin
             if (payload is null)
             {
                 return Result<LocalScriptActionPayload>.Failure(
-                    Error.Validation("local_script.empty_payload", "LocalScript payload cannot be null."));
+                    Error.Validation("local_script.empty_payload", "Ładunek lokalnego skryptu nie może być pusty."));
             }
 
             return Result<LocalScriptActionPayload>.Success(payload);
@@ -237,7 +237,7 @@ public sealed class LocalScriptPlugin : IActionPlugin
         catch (JsonException ex)
         {
             return Result<LocalScriptActionPayload>.Failure(
-                Error.Validation("local_script.invalid_json", $"LocalScript payload is invalid JSON: {ex.Message}"));
+                Error.Validation("local_script.invalid_json", $"Nieprawidłowy JSON ładunku skryptu: {ex.Message}"));
         }
     }
 }

@@ -31,7 +31,7 @@ internal static class AvoidedTopicsAnalyzer
         double confidence = Math.Clamp(0.50 + (Math.Max(avoidedAtomCount, topTopics.Count) * 0.10), 0.50, 0.95);
         string evidence = string.Create(
             CultureInfo.InvariantCulture,
-            $"Detected repeated deferrals (>= {threshold}x) across {topTopics.Count} topic(s).");
+            $"Odłożenia (>= {threshold}x) w {topTopics.Count} tematach.");
 
         return new InferredTraitCandidate(
             ProfileSynthesisService.AvoidedTopicsKey,

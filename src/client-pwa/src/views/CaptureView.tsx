@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { EnergySelector } from '../components/EnergySelector';
+import { NoticeBar } from '../components/NoticeBar';
 import {
   RecentCapturesPanel,
   type RecentCaptureItem,
 } from '../components/RecentCapturesPanel';
-import { StatusBanner } from '../components/StatusBanner';
 import { useDumpSubmission } from '../hooks/useDumpSubmission';
 import { useVoiceCapture } from '../hooks/useVoiceCapture';
 import { apiClient, type ApiClient } from '../services/apiClient';
@@ -65,82 +65,63 @@ export function CaptureView({
 
   return (
     <section className="view-narrow stack-lg" aria-labelledby="capture-heading">
-      <div className="stack-sm">
-        <h1 id="capture-heading" className="section-heading">
-          Zrzut myśli
-        </h1>
-        <p className="muted-text">
-          Wyrzuć wszystko naraz — bez kategoryzowania. System rozbije i uporządkuje to w tle.
-        </p>
-      </div>
+      <h1 id="capture-heading" className="section-heading">
+        Zrzut
+      </h1>
 
-      <form className="card stack-md" onSubmit={handleFormSubmit}>
-        <label htmlFor="dump-textarea" className="micro-text">
-          Co teraz zaprząta Ci głowę? (Ctrl+Enter, aby zapisać)
-        </label>
+      <form className="panel stack-md" onSubmit={handleFormSubmit}>
         <textarea
           id="dump-textarea"
           ref={textareaRef}
           className="capture-textarea"
+          aria-label="Nowa myśl"
+          placeholder="Nowa myśl..."
           value={content}
           onChange={(event) => setContent(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Np. Muszę opłacić fakturę za prąd i strasznie to odkładam, kup mleko oraz pomóż zapamiętać różnicę między przychodem a dochodem…"
           autoFocus
         />
 
         {voice.interimTranscript ? (
           <p className="micro-text" aria-live="polite">
-            Słyszę: „{voice.interimTranscript}”
+            {voice.interimTranscript}
           </p>
         ) : null}
 
-        {voice.error ? <StatusBanner tone="neutral" message={voice.error} /> : null}
-
-        <div className="stack-sm">
-          <span className="micro-text">Opcjonalnie: ile masz teraz energii?</span>
-          <EnergySelector
-            value={energy}
-            onChange={setEnergy}
-            allowClear
-            label="Opcjonalny poziom energii przy zrzucie"
-          />
-        </div>
+        {voice.error ? <NoticeBar tone="warn" message={voice.error} /> : null}
 
         <div className="row-between">
+          <EnergySelector value={energy} onChange={setEnergy} allowClear label="Energia" />
+
           <div className="row-wrap">
             <button
               type="button"
-              className={`btn btn--sm${voice.isListening ? ' btn--warm' : ''}`}
+              className={`btn btn--sm${voice.isListening ? ' btn--warn' : ' btn--ghost'}`}
               disabled={!voice.isSupported}
-              title={voice.unavailableReason ?? 'Dyktuj głosem (Web Speech API)'}
+              title={voice.unavailableReason ?? 'Mikrofon'}
               onClick={voice.toggle}
             >
-              {voice.isListening ? 'Zatrzymaj mikrofon' : 'Mikrofon'}
+              {voice.isListening ? 'Stop' : 'Mikrofon'}
             </button>
-            {!voice.isSupported && voice.unavailableReason ? (
-              <span className="micro-text">{voice.unavailableReason}</span>
-            ) : null}
-          </div>
 
-          <button
-            type="submit"
-            className="btn btn--primary"
-            disabled={isSubmitting || content.trim().length === 0}
-          >
-            {isSubmitting ? 'Zapisywanie…' : 'Zapisz myśl'}
-          </button>
+            <button
+              type="submit"
+              className="btn btn--primary btn--sm"
+              title="Ctrl+Enter"
+              disabled={isSubmitting || content.trim().length === 0}
+            >
+              {isSubmitting ? 'Zapisywanie...' : 'Zapisz'}
+            </button>
+          </div>
         </div>
       </form>
 
-      {feedback ? <StatusBanner tone={feedback.tone} message={feedback.message} /> : null}
+      {feedback ? <NoticeBar tone={feedback.tone} message={feedback.message} /> : null}
 
       {pendingItems.length > 0 ? (
-        <StatusBanner
+        <NoticeBar
           tone="neutral"
-          message={`Kolejka offline: ${pendingItems.length} ${
-            pendingItems.length === 1 ? 'zrzut czeka' : 'zrzuty czekają'
-          } na synchronizację.`}
+          message={`Offline: ${pendingItems.length}`}
           action={
             isOnline ? (
               <button
@@ -149,11 +130,9 @@ export function CaptureView({
                 disabled={isSyncing}
                 onClick={() => void syncOfflineQueue()}
               >
-                {isSyncing ? 'Synchronizacja…' : 'Wyślij teraz'}
+                {isSyncing ? 'Wysyłanie...' : 'Wyślij'}
               </button>
-            ) : (
-              <span className="pill">Tryb offline</span>
-            )
+            ) : null
           }
         />
       ) : null}

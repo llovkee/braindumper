@@ -5,14 +5,14 @@ using Microsoft.Data.Sqlite;
 
 namespace Braindumper.Infrastructure.Persistence;
 
-internal sealed class AtomLinkAndEmbeddingStore
+internal sealed class SqliteAtomGraphStore
 {
     private const int SqliteConstraintErrorCode = 19;
 
     private readonly SqliteConnectionFactory _connectionFactory;
     private readonly IClock? _clock;
 
-    public AtomLinkAndEmbeddingStore(SqliteConnectionFactory connectionFactory, IClock? clock)
+    public SqliteAtomGraphStore(SqliteConnectionFactory connectionFactory, IClock? clock)
     {
         _connectionFactory = connectionFactory;
         _clock = clock;
@@ -89,7 +89,7 @@ internal sealed class AtomLinkAndEmbeddingStore
         if (atomId == Guid.Empty || embedding is null || embedding.Length == 0 || string.IsNullOrWhiteSpace(modelName))
         {
             return Result.Failure(
-                Error.Validation("atom_embedding.invalid", "Embedding requires a valid atomId, non-empty vector, and modelName."));
+                Error.Validation("atom_embedding.invalid", "Embedding wymaga poprawnego identyfikatora atomu, niepustego wektora i nazwy modelu."));
         }
 
         await using SqliteConnection connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
@@ -118,7 +118,7 @@ internal sealed class AtomLinkAndEmbeddingStore
         }
         catch (SqliteException ex) when (ex.SqliteErrorCode == SqliteConstraintErrorCode)
         {
-            return Result.Failure(Error.NotFound("atom_embedding.atom_not_found", $"ThoughtAtom '{atomId}' does not exist."));
+            return Result.Failure(Error.NotFound("atom_embedding.atom_not_found", $"Atom '{atomId}' nie istnieje."));
         }
     }
 

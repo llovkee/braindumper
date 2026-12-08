@@ -59,7 +59,7 @@ public sealed class ThoughtDump
         if (string.IsNullOrWhiteSpace(rawContent))
         {
             return Result<ThoughtDump>.Failure(
-                Error.Validation("thought_dump.empty_content", "Thought dump content cannot be empty."));
+                Error.Validation("thought_dump.empty_content", "Treść zrzutu myśli nie może być pusta."));
         }
 
         string normalizedChannel = string.IsNullOrWhiteSpace(sourceChannel) ? "pwa" : sourceChannel.Trim();
@@ -106,7 +106,7 @@ public sealed class ThoughtDump
         if (Status == DumpStatus.Processed)
         {
             return Result.Failure(
-                Error.Conflict("thought_dump.already_processed", "A processed dump cannot be re-entered into processing."));
+                Error.Conflict("thought_dump.already_processed", "Przetworzony zrzut nie może zostać ponownie przetworzony."));
         }
 
         Status = DumpStatus.Processing;
@@ -127,7 +127,7 @@ public sealed class ThoughtDump
         if (string.IsNullOrWhiteSpace(errorMessage))
         {
             return Result.Failure(
-                Error.Validation("thought_dump.empty_error", "Failure reason cannot be empty."));
+                Error.Validation("thought_dump.empty_error", "Przyczyna błędu nie może być pusta."));
         }
 
         Status = DumpStatus.Failed;
@@ -141,7 +141,7 @@ public sealed class ThoughtDump
         if (Status == DumpStatus.Processed)
         {
             return Result.Failure(
-                Error.Conflict("thought_dump.already_processed", "A processed dump cannot be requeued."));
+                Error.Conflict("thought_dump.already_processed", "Przetworzony zrzut nie może wrócić do kolejki."));
         }
 
         Status = DumpStatus.Queued;

@@ -1,5 +1,5 @@
 import type { BehavioralTraitDto, TraitOverrideState } from '../types/api';
-import { TRAIT_OVERRIDE_LABELS } from '../utils/labels';
+import { TRAIT_KEY_LABELS, TRAIT_OVERRIDE_LABELS } from '../utils/labels';
 
 export interface TraitListPanelProps {
   traits: BehavioralTraitDto[];
@@ -16,37 +16,34 @@ export function TraitListPanel({
 }: TraitListPanelProps) {
   return (
     <div className="stack-md">
-      {isLoading && traits.length === 0 ? <p className="muted-text">Wczytywanie wniosków…</p> : null}
+      {isLoading && traits.length === 0 ? <p className="muted-text">Ładowanie...</p> : null}
 
       {!isLoading && traits.length === 0 ? (
-        <div className="card card--subtle">
-          <p className="muted-text">
-            System nie zgromadził jeszcze wystarczającej historii do syntezy wniosków behawioralnych.
-          </p>
+        <div className="panel--flat">
+          <p className="muted-text">Brak cech</p>
         </div>
       ) : null}
 
       {traits.map((trait) => {
         const isBusy = busyId === trait.id;
         const confidencePercent = Math.round(Math.max(0, Math.min(1, trait.confidence)) * 100);
+        const traitLabel = TRAIT_KEY_LABELS[trait.key] ?? trait.key;
 
         return (
-          <article key={trait.id} className="card stack-md">
+          <article key={trait.id} className="panel stack-md">
             <div className="row-between">
               <div className="stack-sm">
                 <div className="row-wrap">
-                  <h2 className="sub-heading">{trait.key}</h2>
-                  <span
-                    className={`pill${trait.overrideState === 'Pinned' ? ' pill--accent' : ''}`}
-                  >
+                  <h2 className="sub-heading">{traitLabel}</h2>
+                  <span className={`tag${trait.overrideState === 'Pinned' ? ' tag--accent' : ''}`}>
                     {TRAIT_OVERRIDE_LABELS[trait.overrideState]}
                   </span>
                 </div>
-                <p style={{ margin: 0 }}>{trait.value}</p>
+                <p className="muted-text">{trait.value}</p>
               </div>
 
               <div className="row-wrap">
-                <span className="micro-text">Pewność {confidencePercent}%</span>
+                <span className="mono-text">{confidencePercent}%</span>
                 <span className="confidence-bar" aria-hidden="true">
                   <span
                     className="confidence-fill"
@@ -56,9 +53,12 @@ export function TraitListPanel({
               </div>
             </div>
 
-            <p className="muted-text">
-              <strong>Dowody:</strong> {trait.evidenceSummary}
-            </p>
+            {trait.evidenceSummary ? (
+              <details className="disclosure-inline">
+                <summary className="disclosure-summary">Źródło</summary>
+                <p className="muted-text disclosure-body">{trait.evidenceSummary}</p>
+              </details>
+            ) : null}
 
             <div className="row-wrap">
               <button
@@ -85,7 +85,7 @@ export function TraitListPanel({
                   )
                 }
               >
-                {trait.overrideState === 'Dismissed' ? 'Przywróć' : 'Odrzuć'}
+                {trait.overrideState === 'Dismissed' ? 'Przywróć' : 'Ukryj'}
               </button>
             </div>
           </article>

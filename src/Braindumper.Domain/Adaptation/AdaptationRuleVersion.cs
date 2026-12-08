@@ -58,13 +58,13 @@ public sealed record AdaptationRuleVersion
         if (ruleId == Guid.Empty || version < 1)
         {
             return Result<AdaptationRuleVersion>.Failure(
-                Error.Validation("rule_version.invalid_identity", "Rule version requires a valid ruleId and version >= 1."));
+                Error.Validation("rule_version.invalid_identity", "Wersja reguły wymaga poprawnego identyfikatora i numeru wersji >= 1."));
         }
 
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(triggerDescription) || string.IsNullOrWhiteSpace(instructions))
         {
             return Result<AdaptationRuleVersion>.Failure(
-                Error.Validation("rule_version.empty_fields", "Rule version requires name, triggerDescription, and instructions."));
+                Error.Validation("rule_version.empty_fields", "Wersja reguły wymaga nazwy, wyzwalacza i instrukcji."));
         }
 
         return Result<AdaptationRuleVersion>.Success(new AdaptationRuleVersion(
@@ -74,7 +74,7 @@ public sealed record AdaptationRuleVersion
             name.Trim(),
             triggerDescription.Trim(),
             instructions.Trim(),
-            string.IsNullOrWhiteSpace(changeSummary) ? $"Version {version}" : changeSummary.Trim(),
+            string.IsNullOrWhiteSpace(changeSummary) ? $"Wersja {version}" : changeSummary.Trim(),
             createdAt,
             approvedByUser));
     }

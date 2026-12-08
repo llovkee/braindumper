@@ -17,15 +17,15 @@ internal static class RuleExportFormatter
             : string.Create(CultureInfo.InvariantCulture, $"--- a/{existingRule.Name} (v{existingRule.Version})");
 
         builder.AppendLine(oldHeader);
-        builder.Append("+++ b/").Append(proposed.Name.Trim()).AppendLine(" (proposed)");
+        builder.Append("+++ b/").Append(proposed.Name.Trim()).AppendLine(" (propozycja)");
 
-        AppendFieldDiff(builder, "Name", existingRule?.Name, proposed.Name.Trim());
-        AppendFieldDiff(builder, "Trigger", existingRule?.TriggerDescription, proposed.TriggerDescription.Trim());
-        AppendFieldDiff(builder, "Instructions", existingRule?.Instructions, proposed.Instructions.Trim());
+        AppendFieldDiff(builder, "Nazwa", existingRule?.Name, proposed.Name.Trim());
+        AppendFieldDiff(builder, "Wyzwalacz", existingRule?.TriggerDescription, proposed.TriggerDescription.Trim());
+        AppendFieldDiff(builder, "Instrukcje", existingRule?.Instructions, proposed.Instructions.Trim());
 
         if (!string.IsNullOrWhiteSpace(proposed.ChangeSummary))
         {
-            builder.AppendLine("@@ ChangeSummary @@");
+            builder.AppendLine("@@ Opis zmiany @@");
             builder.Append("+ ").AppendLine(proposed.ChangeSummary.Trim());
         }
 
@@ -39,8 +39,9 @@ internal static class RuleExportFormatter
         StringBuilder slug = new();
         bool previousHyphen = false;
 
-        foreach (char ch in rule.Name.Trim().ToLowerInvariant())
+        foreach (char rawChar in rule.Name.Trim().ToLowerInvariant())
         {
+            char ch = TransliteratePolish(rawChar);
             if (char.IsAsciiLetterOrDigit(ch))
             {
                 slug.Append(ch);
@@ -61,7 +62,7 @@ internal static class RuleExportFormatter
         string cleanSlug = slug.ToString().Trim('-');
         if (string.IsNullOrEmpty(cleanSlug))
         {
-            cleanSlug = "rule";
+            cleanSlug = "regula";
         }
 
         string shortId = rule.Id.ToString("N", CultureInfo.InvariantCulture)[..8];
@@ -90,10 +91,10 @@ internal static class RuleExportFormatter
         builder.AppendLine();
         builder.Append("# ").AppendLine(rule.Name);
         builder.AppendLine();
-        builder.AppendLine("## Trigger");
+        builder.AppendLine("## Wyzwalacz");
         builder.AppendLine(rule.TriggerDescription);
         builder.AppendLine();
-        builder.AppendLine("## Instructions");
+        builder.AppendLine("## Instrukcje");
         builder.AppendLine(rule.Instructions);
 
         return builder.ToString().TrimEnd() + "\n";
@@ -136,6 +137,20 @@ internal static class RuleExportFormatter
             .Replace("\n", " ", StringComparison.Ordinal);
         return $"\"{escaped}\"";
     }
+
+    private static char TransliteratePolish(char ch) =>
+        ch switch
+        {
+            'ą' => 'a',
+            'ć' => 'c',
+            'ę' => 'e',
+            'ł' => 'l',
+            'ń' => 'n',
+            'ó' => 'o',
+            'ś' => 's',
+            'ź' or 'ż' => 'z',
+            _ => ch
+        };
 
     private static string FormatTimestamp(DateTimeOffset value) =>
         value.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);

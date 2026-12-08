@@ -38,13 +38,18 @@ internal static class EventsEndpoints
         response.Headers.Connection = "keep-alive";
         response.Headers["X-Accel-Buffering"] = "no";
 
-        await response.WriteAsync(": connected\n\n", cancellationToken);
-        await response.Body.FlushAsync(cancellationToken);
+        await using IAsyncEnumerator<RealtimeEvent> subscription = eventPublisher
+            .SubscribeAsync(cancellationToken)
+            .GetAsyncEnumerator(cancellationToken);
 
         try
         {
-            await foreach (RealtimeEvent realtimeEvent in eventPublisher.SubscribeAsync(cancellationToken))
+            await response.WriteAsync(": connected\n\n", cancellationToken);
+            await response.Body.FlushAsync(cancellationToken);
+
+            while (await subscription.MoveNextAsync())
             {
+                RealtimeEvent realtimeEvent = subscription.Current;
                 SseEventEnvelope envelope = new(realtimeEvent.EventType, realtimeEvent.OccurredAt, realtimeEvent.Payload);
                 string serialized = JsonSerializer.Serialize(envelope, SseJsonOptions);
                 await response.WriteAsync($"event: {realtimeEvent.EventType}\ndata: {serialized}\n\n", cancellationToken);
@@ -106,14 +111,14 @@ internal static class EventsEndpoints
             || !Uri.TryCreate(request.Endpoint.Trim(), UriKind.Absolute, out Uri? uri)
             || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
         {
-            return Error.Validation("push_subscription.invalid_endpoint", "A valid absolute HTTP(S) push endpoint is required.");
+            return Error.Validation("push_subscription.invalid_endpoint", "Wymagany poprawny adres HTTP(S) subskrypcji push.");
         }
 
         if (request.Keys is null
             || string.IsNullOrWhiteSpace(request.Keys.P256dh)
             || string.IsNullOrWhiteSpace(request.Keys.Auth))
         {
-            return Error.Validation("push_subscription.missing_keys", "Push subscription keys (p256dh and auth) are required.");
+            return Error.Validation("push_subscription.missing_keys", "Wymagane klucze subskrypcji push (p256dh i auth).");
         }
 
         return null;

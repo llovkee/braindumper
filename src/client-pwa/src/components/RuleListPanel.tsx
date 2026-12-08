@@ -1,5 +1,5 @@
 import type { AdaptationRuleDto } from '../types/api';
-import { formatCalmDateTime } from '../utils/labels';
+import { formatDateTime } from '../utils/labels';
 
 export interface RuleListPanelProps {
   rules: AdaptationRuleDto[];
@@ -18,26 +18,23 @@ export function RuleListPanel({
 }: RuleListPanelProps) {
   return (
     <div className="stack-md">
-      {isLoading && rules.length === 0 ? <p className="muted-text">Wczytywanie reguł…</p> : null}
+      {isLoading && rules.length === 0 ? <p className="muted-text">Ładowanie...</p> : null}
 
       {!isLoading && rules.length === 0 ? (
-        <div className="card card--subtle">
-          <p className="muted-text">
-            Brak jawnych reguł. Możesz dodać regułę zwykłym zrzutem (np. „Zawsze zapisuj notatki ze
-            spotkań w meetings/”).
-          </p>
+        <div className="panel--flat">
+          <p className="muted-text">Brak reguł</p>
         </div>
       ) : null}
 
       {rules.map((rule) => {
         const isBusy = busyId === rule.id;
         return (
-          <article key={rule.id} className="card stack-md">
+          <article key={rule.id} className="panel stack-md">
             <div className="row-between">
               <div className="row-wrap">
                 <h2 className="sub-heading">{rule.name}</h2>
-                <span className="pill">v{rule.version}</span>
-                <span className={`pill${rule.isEnabled ? ' pill--accent' : ''}`}>
+                <span className="tag mono-text">v{rule.version}</span>
+                <span className={`tag${rule.isEnabled ? ' tag--accent' : ''}`}>
                   {rule.isEnabled ? 'Aktywna' : 'Wyłączona'}
                 </span>
               </div>
@@ -52,25 +49,21 @@ export function RuleListPanel({
             </div>
 
             <div className="stack-sm">
-              <p className="micro-text">
-                <strong>Wyzwalacz:</strong> {rule.triggerDescription}
-              </p>
-              <p style={{ margin: 0 }}>{rule.instructions}</p>
+              <p className="micro-text">{rule.triggerDescription}</p>
+              <p className="muted-text">{rule.instructions}</p>
             </div>
 
             {rule.versions.length > 0 ? (
-              <details>
-                <summary className="micro-text" style={{ cursor: 'pointer' }}>
-                  Historia wersji i rollback ({rule.versions.length})
-                </summary>
-                <div className="stack-sm" style={{ marginTop: '0.65rem' }}>
+              <details className="disclosure-inline">
+                <summary className="disclosure-summary">Wersje ({rule.versions.length})</summary>
+                <div className="stack-sm disclosure-body">
                   {rule.versions.map((ver) => (
-                    <div key={ver.id} className="row-between">
+                    <div key={ver.id} className="list-row">
                       <div className="stack-sm">
                         <span>
-                          <strong>v{ver.version}</strong> — {ver.changeSummary}
+                          <span className="mono-text">v{ver.version}</span> · {ver.changeSummary}
                         </span>
-                        <span className="micro-text">{formatCalmDateTime(ver.createdAt)}</span>
+                        <span className="mono-text">{formatDateTime(ver.createdAt)}</span>
                       </div>
                       {ver.version !== rule.version ? (
                         <button
@@ -82,7 +75,7 @@ export function RuleListPanel({
                           Przywróć v{ver.version}
                         </button>
                       ) : (
-                        <span className="pill pill--accent">Bieżąca</span>
+                        <span className="tag tag--accent">Bieżąca</span>
                       )}
                     </div>
                   ))}

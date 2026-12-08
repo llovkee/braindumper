@@ -19,7 +19,7 @@ app.MapEventsEndpoints();
 app.MapFallback(
     "/api/{**path}",
     () => ApiResultMapper.ToProblem(
-        Error.NotFound("api.endpoint_not_found", "The requested API endpoint does not exist.")));
+        Error.NotFound("api.endpoint_not_found", "Żądany punkt końcowy API nie istnieje.")));
 app.MapFallbackToFile("index.html");
 
 app.Run();

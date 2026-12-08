@@ -11,19 +11,19 @@ internal sealed class BraindumperStartupInitializer : IHostedService
     [
         new(
             Name: "Mikrokroki przy wysokim tarciu",
-            TriggerDescription: "Gdy zadanie ma wysokie tarcie aktywacyjne (ActivationFriction=High) lub niejasny cel.",
-            Instructions: "Zawsze generuj konkretny 2-minutowy mikrokrok startowy (MicroStep) w spokojnym, nieoceniajacym tonie.",
-            ChangeSummary: "Domyslna regula startowa redukcji tarcia aktywacyjnego."),
+            TriggerDescription: "Zadanie ma wysokie tarcie aktywacyjne (ActivationFriction=High) lub niejasny cel.",
+            Instructions: "Generuj konkretny 2-minutowy krok startowy (MicroStep).",
+            ChangeSummary: "Domyślna reguła startowa."),
         new(
-            Name: "Ochrona przed przeciazeniem",
-            TriggerDescription: "Gdy energia uzytkownika to Overwhelmed lub OverloadScore >= 0.75.",
-            Instructions: "Ogranicz powierzchnie do maksymalnie 1-2 najprostszych mikrokrokow i wstrzymaj powtorki SM-2.",
-            ChangeSummary: "Domyslna regula startowa ochrony obciazenia poznawczego."),
+            Name: "Ochrona przed przeciążeniem",
+            TriggerDescription: "Energia to Overwhelmed lub OverloadScore >= 0.75.",
+            Instructions: "Ogranicz listę do 1-2 najprostszych kroków i wstrzymaj powtórki SM-2.",
+            ChangeSummary: "Domyślna reguła startowa."),
         new(
-            Name: "Zachowanie sygnalu emocjonalnego",
-            TriggerDescription: "Gdy zrzut mysli zawiera emocje, frustracje lub napiecie.",
-            Instructions: "Zachowaj metadane afektywne (valence, arousal) oraz rozdziel obserwacje od emocji w refleksjach.",
-            ChangeSummary: "Domyslna regula startowa zachowania sygnalu emocjonalnego.")
+            Name: "Zachowanie sygnału emocjonalnego",
+            TriggerDescription: "Zrzut zawiera sygnały emocjonalne lub napięcie.",
+            Instructions: "Zachowaj metadane afektywne (valence, arousal) oraz rozdziel obserwacje i emocje w refleksjach.",
+            ChangeSummary: "Domyślna reguła startowa.")
     ];
 
     private readonly SqliteSchemaInitializer _schemaInitializer;

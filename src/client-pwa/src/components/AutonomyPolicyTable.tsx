@@ -21,83 +21,63 @@ export function AutonomyPolicyTable({
   busyActionType,
   onUpdatePolicy,
 }: AutonomyPolicyTableProps) {
+  if (policies.length === 0) {
+    return <p className="muted-text">Brak polityk</p>;
+  }
+
   return (
-    <div className="card stack-md">
-      <div className="stack-sm">
-        <h2 className="sub-heading">Polityki autonomii</h2>
-        <p className="muted-text">
-          Decydujesz, które działania wymagają Twojej zgody. Zmiany reguł systemu zawsze chroni
-          jawne zatwierdzenie.
-        </p>
-      </div>
+    <div className="policy-table-wrap">
+      <table className="policy-table">
+        <thead>
+          <tr>
+            <th>Akcja</th>
+            <th>Poziom</th>
+            <th>Decyzje</th>
+          </tr>
+        </thead>
+        <tbody>
+          {policies.map((policy) => {
+            const isMetaRule = policy.actionType === 'UpsertAdaptationRule';
+            const allowedLevels = isMetaRule ? META_RULE_LEVELS : ALL_LEVELS;
+            const isBusy = busyActionType === policy.actionType;
 
-      {policies.length === 0 ? (
-        <p className="muted-text">Brak skonfigurowanych polityk autonomii.</p>
-      ) : (
-        <div className="policy-table-wrap">
-          <table className="policy-table">
-            <thead>
-              <tr>
-                <th>Typ akcji</th>
-                <th>Polityka</th>
-                <th>Historia decyzji</th>
+            return (
+              <tr key={policy.actionType}>
+                <td>
+                  <div className="row-wrap">
+                    <span>{ACTION_TYPE_LABELS[policy.actionType]}</span>
+                    {policy.suggestedUpgradeAvailable && !isMetaRule ? (
+                      <span className="tag tag--accent">5+ zatwierdzeń</span>
+                    ) : null}
+                  </div>
+                </td>
+                <td>
+                  <select
+                    className="select-input"
+                    aria-label={ACTION_TYPE_LABELS[policy.actionType]}
+                    value={policy.level}
+                    disabled={isBusy}
+                    onChange={(event) =>
+                      void onUpdatePolicy(policy.actionType, event.target.value as AutonomyLevel)
+                    }
+                  >
+                    {allowedLevels.map((level) => (
+                      <option key={level} value={level}>
+                        {AUTONOMY_LEVEL_LABELS[level]}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  <span className="mono-text">
+                    +{policy.approvalCount} / -{policy.rejectionCount}
+                  </span>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {policies.map((policy) => {
-                const isMetaRule = policy.actionType === 'UpsertAdaptationRule';
-                const allowedLevels = isMetaRule ? META_RULE_LEVELS : ALL_LEVELS;
-                const isBusy = busyActionType === policy.actionType;
-
-                return (
-                  <tr key={policy.actionType}>
-                    <td>
-                      <div className="stack-sm">
-                        <strong>{ACTION_TYPE_LABELS[policy.actionType]}</strong>
-                        {isMetaRule ? (
-                          <span className="micro-text">
-                            Chronione: wymaga zgody lub wyłączenia
-                          </span>
-                        ) : null}
-                        {policy.suggestedUpgradeAvailable && !isMetaRule ? (
-                          <span className="pill pill--accent">
-                            Często zatwierdzane — możesz rozważyć większą autonomię
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td>
-                      <select
-                        className="select-input"
-                        aria-label={`Polityka dla ${ACTION_TYPE_LABELS[policy.actionType]}`}
-                        value={policy.level}
-                        disabled={isBusy}
-                        onChange={(event) =>
-                          void onUpdatePolicy(
-                            policy.actionType,
-                            event.target.value as AutonomyLevel,
-                          )
-                        }
-                      >
-                        {allowedLevels.map((level) => (
-                          <option key={level} value={level}>
-                            {AUTONOMY_LEVEL_LABELS[level]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <span className="micro-text">
-                        Zatwierdzone: {policy.approvalCount} · Odrzucone: {policy.rejectionCount}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

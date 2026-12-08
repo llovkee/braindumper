@@ -158,7 +158,7 @@ public sealed class SqliteActionProposalRepository : IActionProposalRepository
         int affected = await command.ExecuteNonQueryAsync(cancellationToken);
         return affected > 0
             ? Result.Success()
-            : Result.Failure(Error.NotFound("action_proposal.not_found", $"ActionProposal '{proposal.Id}' was not found."));
+            : Result.Failure(Error.NotFound("action_proposal.not_found", $"Nie znaleziono propozycji akcji '{proposal.Id}'."));
     }
 
     private static void BindInsertParameters(SqliteCommand command, ActionProposal proposal)

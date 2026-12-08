@@ -134,7 +134,7 @@ internal static class SurfaceEndpoints
         if (atom is null)
         {
             return ApiResultMapper.ToProblem(
-                Error.NotFound("thought_atom.not_found", $"ThoughtAtom '{atomId}' was not found."));
+                Error.NotFound("thought_atom.not_found", $"Nie znaleziono atomu '{atomId}'."));
         }
 
         DateTimeOffset now = clock.UtcNow;

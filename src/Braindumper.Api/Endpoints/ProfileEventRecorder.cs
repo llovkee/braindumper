@@ -7,7 +7,7 @@ using Braindumper.Domain.Thoughts;
 
 namespace Braindumper.Api.Endpoints;
 
-internal static class ProfileAuditHelper
+internal static class ProfileEventRecorder
 {
     public static double ResolveDefaultOverload(EnergyLevel energyLevel) =>
         energyLevel switch

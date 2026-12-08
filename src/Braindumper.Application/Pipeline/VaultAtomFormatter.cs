@@ -17,18 +17,18 @@ public static class VaultAtomFormatter
         if (atom.Kind == AtomKind.Reflection)
         {
             string dateSegment = atom.CreatedAt.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            return $"journal/{dateSegment}.md";
+            return $"dziennik/{dateSegment}.md";
         }
 
         string folder = atom.Kind switch
         {
-            AtomKind.Task => "tasks",
-            AtomKind.Knowledge => "knowledge",
-            AtomKind.Idea => "ideas",
-            AtomKind.Problem => "problems",
-            AtomKind.Event => "events",
-            AtomKind.MetaRule => "meta-rules",
-            _ => "notes"
+            AtomKind.Task => "zadania",
+            AtomKind.Knowledge => "wiedza",
+            AtomKind.Idea => "pomysly",
+            AtomKind.Problem => "problemy",
+            AtomKind.Event => "wydarzenia",
+            AtomKind.MetaRule => "reguly",
+            _ => "notatki"
         };
 
         string slug = Slugify(atom.Title);
@@ -61,7 +61,7 @@ public static class VaultAtomFormatter
         string timeStamp = atom.CreatedAt.ToUniversalTime().ToString("HH:mm 'UTC'", CultureInfo.InvariantCulture);
         StringBuilder builder = new();
         builder.AppendLine(BuildAnchorComment(atom.Id));
-        builder.Append("## ").Append(timeStamp).Append(" — ").AppendLine(atom.Title);
+        builder.Append("## ").Append(timeStamp).Append(" - ").AppendLine(atom.Title);
         builder.AppendLine();
         builder.AppendLine(atom.NormalizedContent);
 
@@ -131,13 +131,13 @@ public static class VaultAtomFormatter
         if (!string.IsNullOrWhiteSpace(metadata.MicroStep))
         {
             builder.AppendLine();
-            builder.Append("> **2-min micro-step:** ").AppendLine(metadata.MicroStep);
+            builder.Append("> **Mikrokrok:** ").AppendLine(metadata.MicroStep);
         }
 
         if (!string.IsNullOrWhiteSpace(metadata.MnemonicCue))
         {
             builder.AppendLine();
-            builder.Append("> **Mnemonic cue:** ").AppendLine(metadata.MnemonicCue);
+            builder.Append("> **Skojarzenie:** ").AppendLine(metadata.MnemonicCue);
         }
     }
 
@@ -160,7 +160,7 @@ public static class VaultAtomFormatter
         }
 
         builder.AppendLine();
-        builder.AppendLine("## Related");
+        builder.AppendLine("## Powiązania");
         foreach (string link in wikilinks)
         {
             builder.Append("- ").AppendLine(link);
@@ -172,8 +172,9 @@ public static class VaultAtomFormatter
         StringBuilder slug = new();
         bool previousHyphen = false;
 
-        foreach (char ch in title.Trim().ToLowerInvariant())
+        foreach (char rawChar in title.Trim().ToLowerInvariant())
         {
+            char ch = TransliteratePolish(rawChar);
             if (char.IsAsciiLetterOrDigit(ch))
             {
                 slug.Append(ch);
@@ -192,8 +193,22 @@ public static class VaultAtomFormatter
         }
 
         string cleaned = slug.ToString().Trim('-');
-        return string.IsNullOrEmpty(cleaned) ? "note" : cleaned;
+        return string.IsNullOrEmpty(cleaned) ? "notatka" : cleaned;
     }
+
+    private static char TransliteratePolish(char ch) =>
+        ch switch
+        {
+            'ą' => 'a',
+            'ć' => 'c',
+            'ę' => 'e',
+            'ł' => 'l',
+            'ń' => 'n',
+            'ó' => 'o',
+            'ś' => 's',
+            'ź' or 'ż' => 'z',
+            _ => ch
+        };
 
     private static string QuoteYaml(string value)
     {

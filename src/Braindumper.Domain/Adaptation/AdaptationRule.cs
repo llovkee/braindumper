@@ -56,7 +56,7 @@ public sealed class AdaptationRule
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(triggerDescription) || string.IsNullOrWhiteSpace(instructions))
         {
             return Result<AdaptationRule>.Failure(
-                Error.Validation("adaptation_rule.empty_fields", "AdaptationRule requires non-empty name, triggerDescription, and instructions."));
+                Error.Validation("adaptation_rule.empty_fields", "Reguła wymaga niepustej nazwy, wyzwalacza i instrukcji."));
         }
 
         return Result<AdaptationRule>.Success(new AdaptationRule(
@@ -94,7 +94,7 @@ public sealed class AdaptationRule
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(triggerDescription) || string.IsNullOrWhiteSpace(instructions))
         {
             return Result<AdaptationRuleVersion>.Failure(
-                Error.Validation("adaptation_rule.empty_revision", "Rule revision requires non-empty name, triggerDescription, and instructions."));
+                Error.Validation("adaptation_rule.empty_revision", "Rewizja reguły wymaga niepustej nazwy, wyzwalacza i instrukcji."));
         }
 
         Name = name.Trim();
@@ -125,14 +125,14 @@ public sealed class AdaptationRule
         if (snapshot.RuleId != Id)
         {
             return Result<AdaptationRuleVersion>.Failure(
-                Error.Validation("adaptation_rule.version_mismatch", "Cannot restore rule from a version belonging to another rule."));
+                Error.Validation("adaptation_rule.version_mismatch", "Nie można przywrócić wersji należącej do innej reguły."));
         }
 
         return ApplyRevision(
             snapshot.Name,
             snapshot.TriggerDescription,
             snapshot.Instructions,
-            $"Rollback to version {snapshot.Version}",
+            $"Przywrócenie wersji {snapshot.Version}",
             now,
             approvedByUser: true);
     }

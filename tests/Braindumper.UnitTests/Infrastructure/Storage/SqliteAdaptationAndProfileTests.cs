@@ -58,7 +58,7 @@ public sealed class SqliteAdaptationAndProfileTests : IAsyncLifetime
         Assert.Equal("After 20:00", loadedRule.TriggerDescription);
         Assert.Equal("Only show gentle low-energy tasks.", loadedRule.Instructions);
         Assert.Equal(3, fullHistory.Count);
-        Assert.Equal("Rollback to version 1", fullHistory[2].ChangeSummary);
+        Assert.Equal("Przywrócenie wersji 1", fullHistory[2].ChangeSummary);
     }
 
     [Fact]

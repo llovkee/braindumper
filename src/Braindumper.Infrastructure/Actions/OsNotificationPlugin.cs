@@ -91,7 +91,7 @@ public sealed class OsNotificationPlugin : IActionPlugin
             webPush = webPushSummary
         });
 
-        string summary = $"Notification processed (OS: {osStatus}, WebPush delivered: {webPushSummary.DeliveredCount}/{webPushSummary.AttemptedCount}).";
+        string summary = $"Wysłano powiadomienie (OS: {osStatus}, WebPush: {webPushSummary.DeliveredCount}/{webPushSummary.AttemptedCount}).";
         return Result<ActionExecutionResult>.Success(new ActionExecutionResult(true, summary, outputJson));
     }
 
@@ -138,7 +138,7 @@ public sealed class OsNotificationPlugin : IActionPlugin
         if (proposal.ActionType != ActionType.SendNotification)
         {
             return Result<NotificationPayload>.Failure(
-                Error.Validation("notification.wrong_action_type", $"Expected SendNotification but got {proposal.ActionType}."));
+                Error.Validation("notification.wrong_action_type", $"Oczekiwano SendNotification, otrzymano {proposal.ActionType}."));
         }
 
         NotificationPayload? payload;
@@ -149,25 +149,25 @@ public sealed class OsNotificationPlugin : IActionPlugin
         catch (JsonException ex)
         {
             return Result<NotificationPayload>.Failure(
-                Error.Validation("notification.invalid_json", $"Notification payload is invalid JSON: {ex.Message}"));
+                Error.Validation("notification.invalid_json", $"Nieprawidłowy JSON ładunku powiadomienia: {ex.Message}"));
         }
 
         if (payload is null || string.IsNullOrWhiteSpace(payload.Title) || string.IsNullOrWhiteSpace(payload.Body))
         {
             return Result<NotificationPayload>.Failure(
-                Error.Validation("notification.missing_fields", "Notification requires non-empty title and body."));
+                Error.Validation("notification.missing_fields", "Powiadomienie wymaga niepustego tytułu i treści."));
         }
 
         if (payload.Title.Trim().Length > MaxTitleLength || payload.Body.Trim().Length > MaxBodyLength)
         {
             return Result<NotificationPayload>.Failure(
-                Error.Validation("notification.too_long", "Notification title or body exceeds allowed length."));
+                Error.Validation("notification.too_long", "Tytuł lub treść powiadomienia przekracza dozwoloną długość."));
         }
 
         if (!string.IsNullOrWhiteSpace(payload.Urgency) && !AllowedUrgencies.Contains(payload.Urgency.Trim()))
         {
             return Result<NotificationPayload>.Failure(
-                Error.Validation("notification.invalid_urgency", "Notification urgency must be low, normal, or critical."));
+                Error.Validation("notification.invalid_urgency", "Priorytet powiadomienia musi mieć wartość low, normal lub critical."));
         }
 
         return Result<NotificationPayload>.Success(payload);

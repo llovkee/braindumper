@@ -12,7 +12,7 @@ export function EnergySelector({
   value,
   onChange,
   allowClear = false,
-  label = 'Poziom energii',
+  label = 'Energia',
 }: EnergySelectorProps) {
   function handleClick(level: EnergyLevel): void {
     if (allowClear && value === level) {
@@ -32,7 +32,6 @@ export function EnergySelector({
             type="button"
             className={`energy-chip${isSelected ? ' energy-chip--selected' : ''}`}
             aria-pressed={isSelected}
-            title={option.hint}
             onClick={() => handleClick(option.value)}
           >
             <span aria-hidden="true">{option.symbol}</span>

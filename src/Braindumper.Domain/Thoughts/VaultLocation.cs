@@ -25,21 +25,21 @@ public sealed record VaultLocation
         if (string.IsNullOrWhiteSpace(relativePath))
         {
             return Result<VaultLocation>.Failure(
-                Error.Validation("vault_location.empty_path", "Vault relative path cannot be empty."));
+                Error.Validation("vault_location.empty_path", "Względna ścieżka w Vault nie może być pusta."));
         }
 
         string normalized = relativePath.Trim().Replace('\\', '/');
         if (normalized.StartsWith('/') || normalized.Contains('\0', StringComparison.Ordinal))
         {
             return Result<VaultLocation>.Failure(
-                Error.Validation("vault_location.invalid_path", "Vault path must be relative and cannot start with '/'."));
+                Error.Validation("vault_location.invalid_path", "Ścieżka w Vault musi być względna i nie może zaczynać się od '/'."));
         }
 
         string[] segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (segments.Length == 0 || segments.Any(segment => segment is "." or ".."))
         {
             return Result<VaultLocation>.Failure(
-                Error.Validation("vault_location.traversal_forbidden", "Vault path cannot contain '.' or '..' traversal segments."));
+                Error.Validation("vault_location.traversal_forbidden", "Ścieżka w Vault nie może zawierać segmentów '.' ani '..'."));
         }
 
         string cleanPath = string.Join('/', segments);

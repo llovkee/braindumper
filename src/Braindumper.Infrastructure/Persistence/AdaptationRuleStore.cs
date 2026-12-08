@@ -94,7 +94,7 @@ internal sealed class AdaptationRuleStore
         if (rule.Id != version.RuleId)
         {
             return Result.Failure(
-                Error.Validation("adaptation_rule.version_mismatch", "RuleVersion.RuleId must match AdaptationRule.Id."));
+                Error.Validation("adaptation_rule.version_mismatch", "Identyfikator reguły w wersji nie zgadza się z identyfikatorem reguły."));
         }
 
         await using SqliteConnection connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);

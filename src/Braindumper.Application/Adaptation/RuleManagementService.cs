@@ -40,7 +40,7 @@ public sealed class RuleManagementService : IRuleManagementService
         Guid? sourceAtomId = null,
         CancellationToken cancellationToken = default)
     {
-        Result validation = RuleMutationHelper.ValidateRequest(request);
+        Result validation = AdaptationRuleValidator.ValidateRequest(request);
         if (validation.IsFailure)
         {
             return Result<ActionProposal>.Failure(validation.Error);
@@ -54,11 +54,11 @@ public sealed class RuleManagementService : IRuleManagementService
             : AutonomyLevel.RequireApproval;
 
         AdaptationRule? existing = await FindExistingRuleAsync(request, cancellationToken);
-        RuleUpsertRequest normalized = RuleMutationHelper.NormalizeRequest(request, existing?.Id);
+        RuleUpsertRequest normalized = AdaptationRuleValidator.NormalizeRequest(request, existing?.Id);
         string diffPreview = BuildUnifiedDiffPreview(existing, normalized);
         string summary = existing is null
-            ? $"Create adaptation rule: {normalized.Name}"
-            : $"Update adaptation rule: {normalized.Name} (v{existing.Version} -> v{existing.Version + 1})";
+            ? $"Nowa reguła: {normalized.Name}"
+            : $"Aktualizacja reguły: {normalized.Name} (v{existing.Version} -> v{existing.Version + 1})";
 
         DateTimeOffset now = _clock.UtcNow;
         Result<ActionProposal> created = ActionProposal.Create(
@@ -90,7 +90,7 @@ public sealed class RuleManagementService : IRuleManagementService
         RuleUpsertRequest request,
         CancellationToken cancellationToken = default)
     {
-        Result validation = RuleMutationHelper.ValidateRequest(request);
+        Result validation = AdaptationRuleValidator.ValidateRequest(request);
         if (validation.IsFailure)
         {
             return Result<AdaptationRule>.Failure(validation.Error);
@@ -98,7 +98,7 @@ public sealed class RuleManagementService : IRuleManagementService
 
         DateTimeOffset now = _clock.UtcNow;
         AdaptationRule? existing = await FindExistingRuleAsync(request, cancellationToken);
-        Result<(AdaptationRule Rule, AdaptationRuleVersion Version)> prepared = RuleMutationHelper.PrepareMutation(existing, request, now);
+        Result<(AdaptationRule Rule, AdaptationRuleVersion Version)> prepared = AdaptationRuleValidator.PrepareMutation(existing, request, now);
         if (prepared.IsFailure)
         {
             return Result<AdaptationRule>.Failure(prepared.Error);
@@ -129,14 +129,14 @@ public sealed class RuleManagementService : IRuleManagementService
         if (ruleId == Guid.Empty || targetVersion < 1)
         {
             return Result<AdaptationRule>.Failure(
-                Error.Validation("rule_rollback.invalid_arguments", "Valid ruleId and targetVersion >= 1 are required."));
+                Error.Validation("rule_rollback.invalid_arguments", "Wymagany poprawny identyfikator reguły i wersja docelowa >= 1."));
         }
 
         AdaptationRule? rule = await _profileRepository.GetRuleByIdAsync(ruleId, cancellationToken);
         if (rule is null)
         {
             return Result<AdaptationRule>.Failure(
-                Error.NotFound("adaptation_rule.not_found", $"AdaptationRule '{ruleId}' was not found."));
+                Error.NotFound("adaptation_rule.not_found", $"Nie znaleziono reguły adaptacyjnej '{ruleId}'."));
         }
 
         IReadOnlyList<AdaptationRuleVersion> versions = await _profileRepository.GetRuleVersionsAsync(ruleId, cancellationToken);
@@ -144,7 +144,7 @@ public sealed class RuleManagementService : IRuleManagementService
         if (targetSnapshot is null)
         {
             return Result<AdaptationRule>.Failure(
-                Error.NotFound("rule_version.not_found", $"Version {targetVersion} was not found for rule '{ruleId}'."));
+                Error.NotFound("rule_version.not_found", $"Nie znaleziono wersji {targetVersion} dla reguły '{ruleId}'."));
         }
 
         DateTimeOffset now = _clock.UtcNow;

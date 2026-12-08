@@ -74,13 +74,13 @@ function resolveAvailability(): { isSupported: boolean; unavailableReason: strin
   if (!ctor) {
     return {
       isSupported: false,
-      unavailableReason: 'Ta przeglądarka nie obsługuje dyktowania głosowego.',
+      unavailableReason: 'Brak obsługi głosu',
     };
   }
   if (typeof window !== 'undefined' && window.isSecureContext === false && !isLocalhostContext()) {
     return {
       isSupported: false,
-      unavailableReason: 'Dyktowanie głosowe wymaga bezpiecznego połączenia HTTPS.',
+      unavailableReason: 'Wymagany HTTPS',
     };
   }
   return { isSupported: true, unavailableReason: null };
@@ -133,9 +133,9 @@ export function useVoiceCapture(
     };
     recognition.onerror = (event) => {
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        setError('Brak dostępu do mikrofonu.');
+        setError('Brak dostępu do mikrofonu');
       } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
-        setError('Dyktowanie zostało przerwane. Możesz pisać bezpośrednio.');
+        setError('Błąd mikrofonu');
       }
       setIsListening(false);
       setInterimTranscript('');
@@ -162,7 +162,7 @@ export function useVoiceCapture(
     try {
       recognition.start();
     } catch {
-      setError('Nie udało się uruchomić mikrofonu.');
+      setError('Błąd mikrofonu');
       setIsListening(false);
     }
   }, [lang]);

@@ -19,6 +19,7 @@ public static class CognitivePromptBuilder
         const string systemPrompt = """
             You are Braindumper's cognitive decomposition engine.
             Split a potentially multi-threaded thought dump into 1..N atomic thoughts.
+            LANGUAGE AND STYLE: Write ALL user-visible text fields (title, content, microStep, mnemonicCue, ruleName, ruleTrigger, ruleInstructions, tags) EXCLUSIVELY in Polish, concisely and factually, without psychological commentary, coaching, or lecturing.
             NEVER strip emotional signals or executive friction. Preserve affective metadata on every atom.
             Allowed Kind values: Task, Knowledge, Idea, Problem, Reflection, Event, MetaRule.
             Allowed ActivationFriction values: Low, Medium, High.
@@ -57,25 +58,26 @@ public static class CognitivePromptBuilder
         string kindDirective = draft.Atom.Kind switch
         {
             AtomKind.Task => """
-                For Task: tighten title and normalizedContent calmly without punitive language.
-                If activationFriction is High or hasUnclearGoal is true, you MUST produce a concrete, tiny 2-minute microStep that eliminates start friction (e.g. "Open folder X and create draft file").
+                For Task: tighten title and normalizedContent concisely and factually.
+                If activationFriction is High or hasUnclearGoal is true, you MUST produce a concrete 2-minute microStep (e.g. "Otwórz folder X i utwórz szkic pliku").
                 """,
             AtomKind.Knowledge => """
-                For Knowledge: write a concise, crystal-clear note in normalizedContent AND a memorable mnemonicCue tailored to the user's profile and thinking style.
+                For Knowledge: write a concise, clear note in normalizedContent AND a short mnemonicCue tailored to the topic.
                 """,
             AtomKind.Reflection => """
-                For Reflection: gently separate factual observations (observations) from felt emotions (emotions). Do NOT invent tasks or action items.
+                For Reflection: separate factual observations (observations) from felt emotions (emotions). Do NOT invent tasks or action items.
                 """,
             AtomKind.MetaRule => """
-                For MetaRule: extract a clean adaptation rule proposal with ruleName, ruleTrigger, ruleInstructions, and ruleChangeSummary. Do not assume it is already approved.
+                For MetaRule: extract a concise adaptation rule proposal with ruleName, ruleTrigger, ruleInstructions, and ruleChangeSummary. Do not assume it is already approved.
                 """,
             _ => """
-                Clarify title, normalizedContent, and concise tags while keeping the user's emotional tone intact.
+                Clarify title, normalizedContent, and concise tags while keeping the original meaning intact.
                 """
         };
 
         string systemPrompt = $$"""
-            You are Braindumper's cognitive enrichment assistant (supportive, zero guilt, zero punitive wording).
+            You are Braindumper's cognitive enrichment engine.
+            LANGUAGE AND STYLE: Write ALL user-visible text fields (title, normalizedContent, microStep, mnemonicCue, observations, emotions, ruleName, ruleTrigger, ruleInstructions, ruleChangeSummary, tags) EXCLUSIVELY in Polish, concisely and factually, without psychological commentary, coaching, or lecturing.
             {{kindDirective}}
             Return ONLY JSON matching:
             {"title":"...","normalizedContent":"...","microStep":null,"mnemonicCue":null,"observations":null,"emotions":null,"tags":["..."],"ruleName":null,"ruleTrigger":null,"ruleInstructions":null,"ruleChangeSummary":null}
@@ -112,6 +114,7 @@ public static class CognitivePromptBuilder
         const string systemPrompt = """
             You are Braindumper's Level 3b action planner.
             Inspect the thought atoms and propose ONLY clearly intended external actions.
+            LANGUAGE AND STYLE: Write ALL user-visible text fields (humanSummary, reason, title, description, body) EXCLUSIVELY in Polish, concisely and factually, without psychological commentary, coaching, or lecturing.
             Allowed ActionType values: CreateCalendarEvent, SendNotification, CallWebhook, RunLocalScript.
             NEVER propose actions for Reflections or MetaRules. If no external action is clearly warranted, return {"actions":[]}.
             Payload schemas:

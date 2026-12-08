@@ -36,7 +36,7 @@ function renderInline(text: string, onOpenWikiLink?: (target: string) => void): 
         );
       }
       return (
-        <span key={idx} className="pill pill--violet">
+        <span key={idx} className="tag tag--accent">
           {target}
         </span>
       );

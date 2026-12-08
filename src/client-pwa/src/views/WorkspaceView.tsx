@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
+import { NoticeBar } from '../components/NoticeBar';
 import { RuleListPanel } from '../components/RuleListPanel';
-import { StatusBanner } from '../components/StatusBanner';
 import { TraitListPanel } from '../components/TraitListPanel';
 import { VaultExplorer } from '../components/VaultExplorer';
 import { apiClient, type ApiClient } from '../services/apiClient';
 import type { AdaptationRuleDto, TraitOverrideState, UserProfileDto } from '../types/api';
-import { ENERGY_LABELS, FOCUS_MODE_LABELS, TRAIT_OVERRIDE_LABELS } from '../utils/labels';
 
-export interface ProfileVaultViewProps {
+export interface WorkspaceViewProps {
   api?: ApiClient;
   refreshToken?: number;
 }
 
-type ProfileSection = 'rules' | 'traits' | 'vault';
+type WorkspaceSection = 'vault' | 'rules' | 'traits';
 
-export function ProfileVaultView({ api = apiClient, refreshToken = 0 }: ProfileVaultViewProps) {
-  const [section, setSection] = useState<ProfileSection>('rules');
+export function WorkspaceView({ api = apiClient, refreshToken = 0 }: WorkspaceViewProps) {
+  const [section, setSection] = useState<WorkspaceSection>('vault');
   const [profile, setProfile] = useState<UserProfileDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -28,7 +27,7 @@ export function ProfileVaultView({ api = apiClient, refreshToken = 0 }: ProfileV
     try {
       setProfile(await api.getProfile());
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Nie udało się pobrać profilu.');
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd ładowania');
     } finally {
       setIsLoading(false);
     }
@@ -53,15 +52,9 @@ export function ProfileVaultView({ api = apiClient, refreshToken = 0 }: ProfileV
             }
           : prev,
       );
-      setNotice(
-        updated.isEnabled
-          ? `Włączono regułę „${updated.name}”.`
-          : `Wyłączono regułę „${updated.name}”.`,
-      );
+      setNotice(updated.isEnabled ? 'Włączono regułę' : 'Wyłączono regułę');
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Nie udało się zmienić stanu reguły.',
-      );
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd zapisu');
     } finally {
       setBusyId(null);
     }
@@ -82,9 +75,9 @@ export function ProfileVaultView({ api = apiClient, refreshToken = 0 }: ProfileV
             }
           : prev,
       );
-      setNotice(`Przywrócono wersję v${targetVersion} reguły „${updated.name}”.`);
+      setNotice(`Przywrócono v${targetVersion}`);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Nie udało się cofnąć wersji.');
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd zapisu');
     } finally {
       setBusyId(null);
     }
@@ -108,66 +101,54 @@ export function ProfileVaultView({ api = apiClient, refreshToken = 0 }: ProfileV
             }
           : prev,
       );
-      setNotice(`Zaktualizowano status wniosku: ${TRAIT_OVERRIDE_LABELS[overrideState]}.`);
+      setNotice('Zapisano');
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Nie udało się zapisać korekty.');
+      setErrorMessage(error instanceof Error ? error.message : 'Błąd zapisu');
     } finally {
       setBusyId(null);
     }
   }
 
   return (
-    <section className="stack-lg" aria-labelledby="profile-heading">
-      <div className="row-between">
-        <div className="stack-sm">
-          <h1 id="profile-heading" className="section-heading">
-            Profil i Vault
-          </h1>
-          <p className="muted-text">
-            Pełna przejrzystość: Twoje jawne reguły, lokalne wnioski behawioralne oraz notatki
-            Markdown.
-          </p>
-        </div>
-        {profile ? (
-          <span className="pill pill--accent">
-            Stan: {ENERGY_LABELS[profile.currentState.energyLevel]} ·{' '}
-            {FOCUS_MODE_LABELS[profile.currentState.focusMode]}
-          </span>
-        ) : null}
-      </div>
+    <section className="stack-lg" aria-labelledby="workspace-heading">
+      <h1 id="workspace-heading" className="section-heading">
+        Baza
+      </h1>
 
-      <div className="subtabs" role="tablist" aria-label="Sekcje Profilu i Vault">
+      <div className="subtabs" role="tablist" aria-label="Baza">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === 'vault'}
+          className={`btn btn--sm${section === 'vault' ? ' btn--primary' : ' btn--ghost'}`}
+          onClick={() => setSection('vault')}
+        >
+          Notatki
+        </button>
         <button
           type="button"
           role="tab"
           aria-selected={section === 'rules'}
-          className={`btn btn--sm${section === 'rules' ? ' btn--primary' : ''}`}
+          className={`btn btn--sm${section === 'rules' ? ' btn--primary' : ' btn--ghost'}`}
           onClick={() => setSection('rules')}
         >
-          Reguły jawne ({profile?.explicitRules.length ?? 0})
+          Reguły ({profile?.explicitRules.length ?? 0})
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={section === 'traits'}
-          className={`btn btn--sm${section === 'traits' ? ' btn--primary' : ''}`}
+          className={`btn btn--sm${section === 'traits' ? ' btn--primary' : ' btn--ghost'}`}
           onClick={() => setSection('traits')}
         >
-          Wnioski behawioralne ({profile?.inferredTraits.length ?? 0})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === 'vault'}
-          className={`btn btn--sm${section === 'vault' ? ' btn--primary' : ''}`}
-          onClick={() => setSection('vault')}
-        >
-          Vault Markdown
+          Cechy ({profile?.inferredTraits.length ?? 0})
         </button>
       </div>
 
-      {notice ? <StatusBanner tone="calm" message={notice} /> : null}
-      {errorMessage ? <StatusBanner tone="warm" message={errorMessage} /> : null}
+      {notice ? <NoticeBar tone="ok" message={notice} /> : null}
+      {errorMessage ? <NoticeBar tone="warn" message={errorMessage} /> : null}
+
+      {section === 'vault' ? <VaultExplorer api={api} /> : null}
 
       {section === 'rules' ? (
         <RuleListPanel
@@ -187,8 +168,6 @@ export function ProfileVaultView({ api = apiClient, refreshToken = 0 }: ProfileV
           onOverrideTrait={handleTraitOverride}
         />
       ) : null}
-
-      {section === 'vault' ? <VaultExplorer api={api} /> : null}
     </section>
   );
 }

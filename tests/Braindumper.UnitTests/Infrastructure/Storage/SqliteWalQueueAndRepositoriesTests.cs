@@ -111,7 +111,7 @@ public sealed class SqliteWalQueueAndRepositoriesTests : IAsyncLifetime
             microStep: "Otworz arkusz",
             mnemonicCue: "Przychod vs dochod").Value;
 
-        VaultLocation vaultLoc = VaultLocation.Create("knowledge/finanse.md", "atom:1", "abc123").Value;
+        VaultLocation vaultLoc = VaultLocation.Create("wiedza/finanse.md", "atom:1", "abc123").Value;
         ThoughtAtom knowledge = ThoughtAtom.Create(
             dump.Id,
             AtomKind.Knowledge,
@@ -150,7 +150,7 @@ public sealed class SqliteWalQueueAndRepositoriesTests : IAsyncLifetime
         Assert.Equal("Przychod vs dochod", loaded.Metadata.MnemonicCue);
         Assert.Equal(1, loaded.DeferCount);
         Assert.NotNull(loaded.SpacedRepetition);
-        Assert.Equal("knowledge/finanse.md", loaded.VaultLocation?.RelativePath);
+        Assert.Equal("wiedza/finanse.md", loaded.VaultLocation?.RelativePath);
 
         IReadOnlyList<AtomLink> links = await atomRepo.GetLinksForAtomAsync(knowledge.Id);
         Assert.Single(links);

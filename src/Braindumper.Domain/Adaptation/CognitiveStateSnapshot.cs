@@ -50,7 +50,7 @@ public sealed record CognitiveStateSnapshot
         if (double.IsNaN(overloadScore) || double.IsInfinity(overloadScore) || overloadScore is < 0.0 or > 1.0)
         {
             return Result<CognitiveStateSnapshot>.Failure(
-                Error.Validation("cognitive_state.invalid_overload", "OverloadScore must be between 0.0 and 1.0."));
+                Error.Validation("cognitive_state.invalid_overload", "Wskaźnik przeciążenia musi mieścić się w zakresie 0.0-1.0."));
         }
 
         return Result<CognitiveStateSnapshot>.Success(

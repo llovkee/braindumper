@@ -68,7 +68,7 @@ internal static class BehavioralEventAnalyzer
         double confidence = Math.Clamp(0.45 + (totalCompletions * 0.04), 0.45, 0.95);
         string evidence = string.Create(
             CultureInfo.InvariantCulture,
-            $"Inferred from {totalCompletions} completed/reviewed atoms ({bestWindowCount} within {windowLabel}).");
+            $"Ukończone i ocenione: {totalCompletions} ({bestWindowCount} w {windowLabel}).");
 
         return new InferredTraitCandidate(
             ProfileSynthesisService.PeakFocusHoursKey,
@@ -136,7 +136,7 @@ internal static class BehavioralEventAnalyzer
         double confidence = Math.Clamp(0.45 + (total * 0.05), 0.45, 0.90);
         string evidence = string.Create(
             CultureInfo.InvariantCulture,
-            $"Observed {total} evening events (18:00-23:59): {completions} completions, {deferrals} deferrals.");
+            $"Zdarzenia 18:00-23:59: {total} (ukończone: {completions}, odłożone: {deferrals}).");
 
         return new InferredTraitCandidate(
             ProfileSynthesisService.EveningEnergyPatternKey,
@@ -165,14 +165,14 @@ internal static class BehavioralEventAnalyzer
 
         if (lowScore > highScore)
         {
-            return "Low evening energy — prefer micro-steps or recovery after 18:00";
+            return "Niska aktywność po 18:00";
         }
 
         if (highScore > lowScore)
         {
-            return "Sustained evening energy — productive after 18:00";
+            return "Wysoka aktywność po 18:00";
         }
 
-        return "Balanced evening energy — suitable for light tasks and reflection";
+        return "Umiarkowana aktywność po 18:00";
     }
 }

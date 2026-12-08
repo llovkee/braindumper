@@ -11,9 +11,9 @@ export default defineConfig({
       manifest: {
         name: 'braindumper',
         short_name: 'braindumper',
-        description: 'Spokojne zbieranie, porządkowanie i domykanie myśli dopasowane do energii.',
-        theme_color: '#2f6f68',
-        background_color: '#f8f7f4',
+        description: 'Lokalna baza myśli i zadań Markdown.',
+        theme_color: '#1e1e1e',
+        background_color: '#1e1e1e',
         display: 'standalone',
         start_url: '/',
         lang: 'pl',

@@ -7,7 +7,7 @@ using Braindumper.Domain.Common;
 
 namespace Braindumper.Application.Actions;
 
-internal static class ActionExecutionAuditHelper
+internal static class ActionAuditRecorder
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -70,13 +70,13 @@ internal static class ActionExecutionAuditHelper
         {
             RuleUpsertRequest? request = JsonSerializer.Deserialize<RuleUpsertRequest>(payloadJson, JsonOptions);
             return request is null
-                ? Result<RuleUpsertRequest>.Failure(Error.Validation("rule_upsert.empty_payload", "Rule upsert payload cannot be empty."))
+                ? Result<RuleUpsertRequest>.Failure(Error.Validation("rule_upsert.empty_payload", "Ładunek reguły nie może być pusty."))
                 : Result<RuleUpsertRequest>.Success(request);
         }
         catch (JsonException ex)
         {
             return Result<RuleUpsertRequest>.Failure(
-                Error.Validation("rule_upsert.invalid_json", $"Invalid rule upsert payload JSON: {ex.Message}"));
+                Error.Validation("rule_upsert.invalid_json", $"Nieprawidłowy JSON ładunku reguły: {ex.Message}"));
         }
     }
 }

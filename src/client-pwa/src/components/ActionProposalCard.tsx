@@ -1,9 +1,5 @@
 import type { ActionProposalDto, AutonomyLevel } from '../types/api';
-import {
-  ACTION_TYPE_LABELS,
-  formatCalmDateTime,
-  PROPOSAL_STATUS_LABELS,
-} from '../utils/labels';
+import { ACTION_TYPE_LABELS, formatDateTime } from '../utils/labels';
 import { DiffPreview } from './DiffPreview';
 
 export interface ActionProposalCardProps {
@@ -26,43 +22,30 @@ export function ActionProposalCard({
   const isMetaRule = proposal.actionType === 'UpsertAdaptationRule';
 
   return (
-    <article className="card stack-md">
+    <article className="panel stack-md">
       <div className="row-between">
-        <div className="row-wrap">
-          <span className="pill pill--accent">{ACTION_TYPE_LABELS[proposal.actionType]}</span>
-          <span className="pill">{PROPOSAL_STATUS_LABELS[proposal.status]}</span>
-        </div>
-        <span className="micro-text">{formatCalmDateTime(proposal.createdAt)}</span>
+        <span className="tag tag--accent">{ACTION_TYPE_LABELS[proposal.actionType]}</span>
+        <span className="mono-text">{formatDateTime(proposal.createdAt)}</span>
       </div>
 
       <div className="stack-sm">
         <h3 className="sub-heading">{proposal.humanSummary}</h3>
-        <p className="muted-text">
-          <strong>Uzasadnienie:</strong> {proposal.reason}
-        </p>
+        {proposal.reason ? <p className="muted-text">{proposal.reason}</p> : null}
       </div>
 
-      {proposal.diffPreview ? (
-        <div className="stack-sm">
-          <span className="micro-text">Podgląd zmian (diff reguły):</span>
-          <DiffPreview diff={proposal.diffPreview} />
-        </div>
-      ) : null}
+      {proposal.diffPreview ? <DiffPreview diff={proposal.diffPreview} /> : null}
 
-      <details>
-        <summary className="micro-text" style={{ cursor: 'pointer' }}>
-          Szczegóły techniczne (JSON)
-        </summary>
-        <pre className="diff-block" style={{ marginTop: '0.5rem' }}>
-          {proposal.payloadJson}
-        </pre>
+      <details className="disclosure-inline">
+        <summary className="disclosure-summary">Parametry</summary>
+        <pre className="diff-block disclosure-body">{proposal.payloadJson}</pre>
       </details>
 
       <div className="stack-sm">
         <input
           type="text"
           className="text-input"
-          placeholder="Opcjonalny powód przy odrzuceniu…"
+          aria-label="Powód odrzucenia"
+          placeholder="Powód odrzucenia"
           value={rejectNote}
           onChange={(event) => onRejectNoteChange(proposal.id, event.target.value)}
         />
@@ -82,12 +65,12 @@ export function ActionProposalCard({
               disabled={isBusy}
               onClick={() => void onApprove(proposal.id, 'Auto')}
             >
-              Zatwierdź i ustaw „Automatycznie”
+              Zawsze auto
             </button>
           ) : null}
           <button
             type="button"
-            className="btn btn--sm"
+            className="btn btn--sm btn--ghost"
             disabled={isBusy}
             onClick={() => void onReject(proposal.id)}
           >

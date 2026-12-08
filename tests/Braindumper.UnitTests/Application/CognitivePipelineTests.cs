@@ -30,7 +30,7 @@ public sealed class CognitivePipelineTests
         Guid relatedAtomId = Guid.NewGuid();
         harness.SemanticSearch
             .SearchHybridAsync(Arg.Any<string>(), Arg.Any<float[]?>(), 5, Arg.Any<CancellationToken>())
-            .Returns([new SemanticSearchMatch(relatedAtomId, "Ksiegowosc Q4", "Faktury i rozliczenia", "knowledge/ksiegowosc.md", 0.85, 0.8, 0.9)]);
+            .Returns([new SemanticSearchMatch(relatedAtomId, "Ksiegowosc Q4", "Faktury i rozliczenia", "wiedza/ksiegowosc.md", 0.85, 0.8, 0.9)]);
 
         harness.LlmGateway
             .CompleteStructuredJsonAsync<DecomposeLlmResponse>(
@@ -258,7 +258,7 @@ public sealed class CognitivePipelineTests
         Assert.Contains("### Emocje", reflection.NormalizedContent, StringComparison.Ordinal);
 
         await harness.Vault.Received(1).AppendToNoteAtomicAsync(
-            "journal/2026-12-08.md",
+            "dziennik/2026-12-08.md",
             Arg.Is<string>(s => s.Contains("### Obserwacje", StringComparison.Ordinal)),
             Arg.Any<CancellationToken>());
         await harness.LlmGateway.DidNotReceive().CompleteStructuredJsonAsync<ActionPlanLlmResponse>(

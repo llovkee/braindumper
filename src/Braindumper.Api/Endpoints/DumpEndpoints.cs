@@ -81,7 +81,7 @@ internal static class DumpEndpoints
         if (dump is null)
         {
             return ApiResultMapper.ToProblem(
-                Error.NotFound("thought_dump.not_found", $"ThoughtDump '{id}' was not found."));
+                Error.NotFound("thought_dump.not_found", $"Nie znaleziono zrzutu myśli '{id}'."));
         }
 
         IReadOnlyList<ThoughtAtom> atoms = await atomRepository.GetByDumpIdAsync(id, cancellationToken);

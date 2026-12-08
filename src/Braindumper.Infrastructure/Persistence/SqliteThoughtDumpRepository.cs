@@ -142,7 +142,7 @@ public sealed class SqliteThoughtDumpRepository : IThoughtDumpRepository
         int affected = await command.ExecuteNonQueryAsync(cancellationToken);
         return affected > 0
             ? Result.Success()
-            : Result.Failure(Error.NotFound("thought_dump.not_found", $"ThoughtDump '{dump.Id}' was not found."));
+            : Result.Failure(Error.NotFound("thought_dump.not_found", $"Nie znaleziono zrzutu myśli '{dump.Id}'."));
     }
 
     public async Task<int> CountProcessedSinceAsync(DateTimeOffset since, CancellationToken cancellationToken = default)
@@ -177,7 +177,7 @@ public sealed class SqliteThoughtDumpRepository : IThoughtDumpRepository
         }
 
         return Result<ThoughtDump>.Failure(
-            Error.Conflict("thought_dump.duplicate_id", $"ThoughtDump '{dump.Id}' already exists."));
+            Error.Conflict("thought_dump.duplicate_id", $"Zrzut myśli '{dump.Id}' już istnieje."));
     }
 
     private static async Task InsertDumpAsync(

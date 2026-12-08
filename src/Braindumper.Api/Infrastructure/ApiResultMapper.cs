@@ -10,12 +10,12 @@ internal static class ApiResultMapper
 
         (int statusCode, string title) = error.Type switch
         {
-            ErrorType.Validation => (StatusCodes.Status400BadRequest, "Validation error"),
-            ErrorType.NotFound => (StatusCodes.Status404NotFound, "Resource not found"),
-            ErrorType.Conflict => (StatusCodes.Status409Conflict, "Conflict"),
-            ErrorType.Forbidden => (StatusCodes.Status403Forbidden, "Forbidden"),
-            ErrorType.ExternalFailure => (StatusCodes.Status502BadGateway, "External service failure"),
-            _ => (StatusCodes.Status500InternalServerError, "Unexpected error")
+            ErrorType.Validation => (StatusCodes.Status400BadRequest, "Błąd walidacji"),
+            ErrorType.NotFound => (StatusCodes.Status404NotFound, "Nie znaleziono"),
+            ErrorType.Conflict => (StatusCodes.Status409Conflict, "Konflikt"),
+            ErrorType.Forbidden => (StatusCodes.Status403Forbidden, "Brak uprawnień"),
+            ErrorType.ExternalFailure => (StatusCodes.Status502BadGateway, "Błąd usługi zewnętrznej"),
+            _ => (StatusCodes.Status500InternalServerError, "Błąd serwera")
         };
 
         return Results.Problem(

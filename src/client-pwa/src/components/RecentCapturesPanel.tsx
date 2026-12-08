@@ -1,5 +1,5 @@
 import type { DumpStatus } from '../types/api';
-import { DUMP_STATUS_LABELS, formatCalmDateTime } from '../utils/labels';
+import { DUMP_STATUS_LABELS, formatDateTime } from '../utils/labels';
 
 export interface RecentCaptureItem {
   dumpId: string;
@@ -19,15 +19,15 @@ export function RecentCapturesPanel({ items }: RecentCapturesPanelProps) {
   }
 
   return (
-    <div className="card card--subtle stack-sm">
-      <h2 className="sub-heading">Ostatnie zrzuty</h2>
+    <div className="panel--list">
+      <h2 className="micro-text">Ostatnie</h2>
       {items.map((item) => (
-        <div key={item.dumpId} className="row-between">
+        <div key={item.dumpId} className="list-row">
           <div className="stack-sm">
             <span>{item.preview}</span>
-            <span className="micro-text">{formatCalmDateTime(item.capturedAt)}</span>
+            <span className="mono-text">{formatDateTime(item.capturedAt)}</span>
           </div>
-          <span className="pill pill--accent">
+          <span className="tag tag--accent">
             {DUMP_STATUS_LABELS[item.status]}
             {item.atomCount !== undefined ? ` · ${item.atomCount}` : ''}
           </span>

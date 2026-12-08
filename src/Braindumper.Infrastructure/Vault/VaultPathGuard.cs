@@ -33,7 +33,7 @@ internal sealed class VaultPathGuard
         if (string.IsNullOrEmpty(_rootPath))
         {
             return Result<ResolvedVaultPath>.Failure(
-                Error.Validation("vault.root_not_configured", "VaultOptions.RootPath must be configured."));
+                Error.Validation("vault.root_not_configured", "Ścieżka główna Vault (RootPath) musi być skonfigurowana."));
         }
 
         if (string.IsNullOrWhiteSpace(relativeDirectory))
@@ -49,7 +49,7 @@ internal sealed class VaultPathGuard
         if (string.IsNullOrWhiteSpace(ruleFileName))
         {
             return Result<ResolvedVaultPath>.Failure(
-                Error.Validation("vault.empty_rule_filename", "Rule export filename cannot be empty."));
+                Error.Validation("vault.empty_rule_filename", "Nazwa pliku eksportu reguły nie może być pusta."));
         }
 
         string trimmed = ruleFileName.Trim();
@@ -61,7 +61,7 @@ internal sealed class VaultPathGuard
             || !trimmed.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
         {
             return Result<ResolvedVaultPath>.Failure(
-                Error.Forbidden("vault.invalid_rule_filename", "Rule export filename must be a simple '.md' file name without path separators."));
+                Error.Forbidden("vault.invalid_rule_filename", "Nazwa pliku reguły musi być prostą nazwą '.md' bez separatorów ścieżki."));
         }
 
         string combinedRelative = $"{_rulesSubdirectory.TrimEnd('/', '\\')}/{trimmed}";
@@ -74,7 +74,7 @@ internal sealed class VaultPathGuard
         if (!IsInsideDirectory(resolved.Value.RelativePath, _rulesSubdirectory))
         {
             return Result<ResolvedVaultPath>.Failure(
-                Error.Forbidden("vault.rule_export_outside_rules_dir", "Rule export target must remain inside the configured rules directory."));
+                Error.Forbidden("vault.rule_export_outside_rules_dir", "Plik eksportu reguły musi pozostać w katalogu reguł."));
         }
 
         return resolved;
@@ -92,7 +92,7 @@ internal sealed class VaultPathGuard
         if (string.IsNullOrEmpty(_rootPath))
         {
             return Result<ResolvedVaultPath>.Failure(
-                Error.Validation("vault.root_not_configured", "VaultOptions.RootPath must be configured."));
+                Error.Validation("vault.root_not_configured", "Ścieżka główna Vault (RootPath) musi być skonfigurowana."));
         }
 
         Result<string> normalizedResult = NormalizeAndValidateRelativeSegments(relativePath);
@@ -105,14 +105,14 @@ internal sealed class VaultPathGuard
         if (!allowSystemDirectory && IsSystemPath(cleanRelative))
         {
             return Result<ResolvedVaultPath>.Failure(
-                Error.Forbidden("vault.system_path_forbidden", "Access to '.system/' directory is restricted to dedicated system operations."));
+                Error.Forbidden("vault.system_path_forbidden", "Dostęp do katalogu '.system/' jest zastrzeżony dla operacji systemowych."));
         }
 
         string candidateFullPath = Path.GetFullPath(Path.Combine(_rootPath, cleanRelative));
         if (!IsStrictlyInsideRoot(candidateFullPath))
         {
             return Result<ResolvedVaultPath>.Failure(
-                Error.Forbidden("vault.path_traversal", "Resolved path escapes the configured vault root."));
+                Error.Forbidden("vault.path_traversal", "Ścieżka wychodzi poza katalog główny Vault."));
         }
 
         Result symlinkCheck = VerifyNoEscapingSymlink(candidateFullPath);
@@ -129,7 +129,7 @@ internal sealed class VaultPathGuard
         if (string.IsNullOrWhiteSpace(relativePath))
         {
             return Result<string>.Failure(
-                Error.Validation("vault.empty_path", "Vault relative path cannot be empty."));
+                Error.Validation("vault.empty_path", "Względna ścieżka w Vault nie może być pusta."));
         }
 
         string trimmed = relativePath.Trim();
@@ -141,14 +141,14 @@ internal sealed class VaultPathGuard
             || Path.IsPathRooted(trimmed))
         {
             return Result<string>.Failure(
-                Error.Forbidden("vault.path_traversal", "Vault path must be relative and cannot reference root or drive paths."));
+                Error.Forbidden("vault.path_traversal", "Ścieżka w Vault musi być względna i bez odniesień do katalogu głównego lub dysku."));
         }
 
         string[] segments = trimmed.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (segments.Length == 0 || segments.Any(segment => segment is "." or ".."))
         {
             return Result<string>.Failure(
-                Error.Forbidden("vault.path_traversal", "Vault path cannot contain '.' or '..' traversal segments."));
+                Error.Forbidden("vault.path_traversal", "Ścieżka w Vault nie może zawierać segmentów '.' ani '..'."));
         }
 
         return Result<string>.Success(string.Join('/', segments));
@@ -180,7 +180,7 @@ internal sealed class VaultPathGuard
                 if (finalTarget is null || !IsStrictlyInsideRoot(Path.GetFullPath(finalTarget.FullName)))
                 {
                     return Result.Failure(
-                        Error.Forbidden("vault.symlink_escape", "Symbolic links pointing outside the vault root are forbidden."));
+                        Error.Forbidden("vault.symlink_escape", "Dowiązania symboliczne wskazujące poza katalog główny Vault są zabronione."));
                 }
             }
 

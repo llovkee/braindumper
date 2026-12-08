@@ -73,7 +73,7 @@ public sealed class AutonomyPolicyEngineTests
             ActionType.UpsertAdaptationRule,
             AutonomyLevel.RequireApproval,
             JsonSerializer.Serialize(ruleRequest),
-            "Create adaptation rule: Spotkania",
+            "Nowa reguła: Spotkania",
             "Propozycja z MetaRule",
             FixedNow).Value;
 

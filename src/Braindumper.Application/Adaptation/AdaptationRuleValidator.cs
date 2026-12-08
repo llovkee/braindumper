@@ -4,7 +4,7 @@ using Braindumper.Domain.Common;
 
 namespace Braindumper.Application.Adaptation;
 
-internal static class RuleMutationHelper
+internal static class AdaptationRuleValidator
 {
     private const int MaxNameLength = 120;
     private const int MaxTriggerLength = 500;
@@ -14,7 +14,7 @@ internal static class RuleMutationHelper
     {
         if (request is null)
         {
-            return Result.Failure(Error.Validation("adaptation_rule.null_request", "RuleUpsertRequest cannot be null."));
+            return Result.Failure(Error.Validation("adaptation_rule.null_request", "Żądanie reguły nie może być puste."));
         }
 
         if (string.IsNullOrWhiteSpace(request.Name)
@@ -23,7 +23,7 @@ internal static class RuleMutationHelper
         {
             return Result.Failure(Error.Validation(
                 "adaptation_rule.empty_fields",
-                "AdaptationRule requires non-empty name, triggerDescription, and instructions."));
+                "Reguła wymaga niepustej nazwy, wyzwalacza i instrukcji."));
         }
 
         if (request.Name.Trim().Length > MaxNameLength
@@ -32,7 +32,7 @@ internal static class RuleMutationHelper
         {
             return Result.Failure(Error.Validation(
                 "adaptation_rule.field_too_long",
-                "AdaptationRule fields exceed allowed length limits."));
+                "Pola reguły przekraczają dozwoloną długość."));
         }
 
         return Result.Success();
@@ -44,7 +44,7 @@ internal static class RuleMutationHelper
             TriggerDescription: request.TriggerDescription.Trim(),
             Instructions: request.Instructions.Trim(),
             ChangeSummary: string.IsNullOrWhiteSpace(request.ChangeSummary)
-                ? "Proposed adaptation rule update."
+                ? "Propozycja aktualizacji reguły."
                 : request.ChangeSummary.Trim(),
             ExistingRuleId: existingRuleId ?? request.ExistingRuleId);
 
@@ -53,7 +53,7 @@ internal static class RuleMutationHelper
         RuleUpsertRequest request,
         DateTimeOffset now)
     {
-        string summary = string.IsNullOrWhiteSpace(request.ChangeSummary) ? "Approved update" : request.ChangeSummary.Trim();
+        string summary = string.IsNullOrWhiteSpace(request.ChangeSummary) ? "Zatwierdzona aktualizacja" : request.ChangeSummary.Trim();
 
         if (existing is not null)
         {
