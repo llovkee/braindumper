@@ -1,0 +1,8 @@
+<Project>
+  <!-- OllamaSharp.SourceGenerators targets Roslyn 4.14 (SDK 9.0.300+), while this environment runs SDK 9.0.1xx and we use Microsoft.Extensions.AI directly. -->
+  <Target Name="RemoveIncompatibleOllamaSourceGenerator" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.Filename)' == 'OllamaSharp.SourceGenerators'" />
+    </ItemGroup>
+  </Target>
+</Project>

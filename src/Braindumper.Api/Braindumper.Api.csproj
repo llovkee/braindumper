@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Braindumper.Application\Braindumper.Application.csproj" />
+    <ProjectReference Include="..\Braindumper.Infrastructure\Braindumper.Infrastructure.csproj" />
+    <ProjectReference Include="..\Braindumper.Domain\Braindumper.Domain.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

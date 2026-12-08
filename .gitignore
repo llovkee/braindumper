@@ -3,3 +3,12 @@ obj/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
+.idea/
+node_modules/
+dist/
+*.db
+*.db-wal
+*.db-shm
+src/Braindumper.Api/wwwroot/
+.env
+.env.local

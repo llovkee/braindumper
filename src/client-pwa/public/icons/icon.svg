@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="braindumper">
+  <rect width="512" height="512" rx="112" fill="#2f6f68" />
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#f8f7f4" stroke-width="24" opacity="0.92" />
+  <path
+    d="M196 262c0-34 26-62 60-62s60 28 60 62c0 24-13 44-33 54v28h-54v-28c-20-10-33-30-33-54Z"
+    fill="#f8f7f4"
+  />
+  <circle cx="256" cy="148" r="14" fill="#d9a85c" />
+</svg>

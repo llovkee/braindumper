@@ -1,0 +1,109 @@
+:root,
+:root[data-theme='light'] {
+  --bg-page: #f7f6f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efede6;
+  --bg-hover: #e7e4da;
+
+  --text-primary: #1b242a;
+  --text-secondary: #4a5761;
+  --text-muted: #64727d;
+
+  --border-subtle: #dedad0;
+  --border-strong: #c5bfb2;
+
+  --accent: #25645e;
+  --accent-strong: #1c4e49;
+  --accent-soft: #e3f0ee;
+  --accent-ink: #ffffff;
+
+  --calm-warm: #7a5418;
+  --calm-warm-soft: #f6eedc;
+
+  --calm-violet: #43507d;
+  --calm-violet-soft: #ebeef7;
+
+  --diff-add-bg: #e4f2ec;
+  --diff-add-ink: #1b4d3e;
+  --diff-del-bg: #f3ece2;
+  --diff-del-ink: #6e4a1f;
+
+  --shadow-card: 0 1px 2px rgba(27, 36, 42, 0.06), 0 4px 12px rgba(27, 36, 42, 0.04);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme='dark'] {
+  --bg-page: #121619;
+  --bg-surface: #1b2126;
+  --bg-subtle: #232b31;
+  --bg-hover: #2c363e;
+
+  --text-primary: #eef2f4;
+  --text-secondary: #b9c5cd;
+  --text-muted: #8f9ea8;
+
+  --border-subtle: #2d3740;
+  --border-strong: #41505c;
+
+  --accent: #6ec0b5;
+  --accent-strong: #87cfc5;
+  --accent-soft: #1d3533;
+  --accent-ink: #0f1b1a;
+
+  --calm-warm: #e4ba70;
+  --calm-warm-soft: #312819;
+
+  --calm-violet: #a8b7e8;
+  --calm-violet-soft: #22293e;
+
+  --diff-add-bg: #19322c;
+  --diff-add-ink: #97e0c7;
+  --diff-del-bg: #31281c;
+  --diff-del-ink: #e5be82;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

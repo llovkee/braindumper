@@ -1,3 +1,6 @@
+> [!NOTE]
+> Ten plik zawiera historyczną wizję z etapu prototypu `poc-v0`. Aktualną architekturę (w tym klienta PWA, akcje kalendarza `.ics`/CalDAV, powiadomienia i adaptację) opisuje [docs/ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Wizja projektu
 
 **braindumper**, asynchroniczny demon działający w tle, który przechwytuje rozmyty strumień świadomości użytkownika i przy użyciu modelu LLM automatycznie kompiluje go do ustrukturyzowanych, kategoryzowanych notatek i zadań zapisywanych bezpośrednio w plikach Markdown.
